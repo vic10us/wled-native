@@ -191,6 +191,11 @@ public class UiTests
         await Pump(() => a.Snapshot()["bri"]!.GetValue<int>() == 77);
         dev.EditorColor = Avalonia.Media.Color.FromRgb(10, 20, 250);
         await Pump(() => a.Snapshot()["seg"]![0]!["col"]![0]![2]!.GetValue<int>() == 250);
+        // RGBW: the white channel shows up in the swatches, not just the RGB part
+        dev.EditorWhite = 200;
+        await Pump(() => a.Snapshot()["seg"]![0]!["col"]![0]![3]!.GetValue<int>() == 200);
+        await Pump(() => ((Avalonia.Media.ISolidColorBrush)dev.ColorSlots[0].Display).Color.R > 150);
+        Assert.True(((Avalonia.Media.ISolidColorBrush)dev.ColorSlots[0].Display).Color.G > 150);
         await dev.ApplyPresetCommand.ExecuteAsync(dev.Presets.First(p => p.Name == "Rainbow"));
         await Pump(() => a.Snapshot()["ps"]!.GetValue<int>() == 2);
 

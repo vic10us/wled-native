@@ -8,10 +8,13 @@ namespace WledNative.App.Converters;
 
 public static class ColorUtil
 {
+    /// <summary>Raw RGB (for editing). Use <see cref="ToDisplay"/> for anything that shows the strip.</summary>
     public static Color ToAvalonia(this WledColor c) => Color.FromRgb(c.R, c.G, c.B);
+    /// <summary>How the LED looks, with the white channel blended in.</summary>
+    public static Color ToDisplay(this WledColor c, int? cct = null) => c.Display(cct).ToAvalonia();
     public static WledColor ToWled(this Color c, byte white = 0) => new(c.R, c.G, c.B, white);
 
-    public static IBrush GradientFor(IReadOnlyList<PaletteStop> stops, IReadOnlyList<WledColor> slotColors)
+    public static IBrush GradientFor(IReadOnlyList<PaletteStop> stops, IReadOnlyList<WledColor> slotColors, int? cct = null)
     {
         if (stops.Count == 0) return Brushes.Transparent;
         var brush = new LinearGradientBrush
@@ -34,7 +37,7 @@ public static class ColorUtil
         }
         return brush;
 
-        Color Slot(int i) => i < slotColors.Count ? slotColors[i].ToAvalonia() : Colors.Black;
+        Color Slot(int i) => i < slotColors.Count ? slotColors[i].ToDisplay(cct) : Colors.Black;
     }
 }
 
@@ -71,9 +74,9 @@ public static class PreviewBrushes
         return b;
     }
 
-    public static IBrush FromColors(IEnumerable<WledColor> colors)
+    public static IBrush FromColors(IEnumerable<WledColor> colors, int? cct = null)
     {
-        var list = colors.Select(c => c.ToHex()).ToList();
+        var list = colors.Select(c => c.Display(cct).ToHex()).ToList();
         if (list.Count == 0) return Brushes.Black;
         // Fade between slot colors with dark gaps so multi-color looks read as patterns.
         return list.Count == 1 ? new SolidColorBrush(Color.Parse(list[0])) : Gradient(list.Concat([list[0]]).ToList());
@@ -85,7 +88,7 @@ public sealed class WledColorToBrushConverter : IValueConverter
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         value switch
         {
-            WledColor c => new SolidColorBrush(c.ToAvalonia()),
+            WledColor c => new SolidColorBrush(c.ToDisplay()),
             Color c => new SolidColorBrush(c),
             _ => Brushes.Transparent,
         };

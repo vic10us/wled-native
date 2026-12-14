@@ -131,7 +131,15 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
         SendSlotColor();
     }
 
-    partial void OnCctChanged(int value) { if (!Muted) SendSeg("cct", value); }
+    partial void OnCctChanged(int value)
+    {
+        foreach (var slot in ColorSlots) slot.Cct = SlotCct;
+        RefreshDynamicPalettes();
+        if (!Muted) SendSeg("cct", value);
+    }
+
+    /// <summary>White balance used to draw the white channel; neutral when the strip has no CCT control.</summary>
+    internal int? SlotCct => HasCct ? Cct : null;
 
     private void SendSlotColor()
     {
@@ -230,7 +238,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void RefreshDynamicPalettes()
     {
-        var slots = ColorSlots.Select(s => s.Color.ToWled()).ToList();
+        var slots = ColorSlots.Select(s => s.Color.ToWled(s.White)).ToList();
         foreach (var p in _allPalettes.Where(p => p.HasDynamicStops))
             p.Preview = ColorUtil.GradientFor(p.Info.Stops, slots);
     }
@@ -504,6 +512,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
             Mac ??= info.Mac;
             HasWhite = info.Leds.HasWhite;
             HasCct = info.Leds.HasCct;
+            foreach (var slot in ColorSlots) slot.Cct = SlotCct;
             HasRgb = info.Leds.HasRgb || !info.Leds.HasWhite;
             Is2D = info.Is2D;
             LedCount = info.Leds.Count;
@@ -623,8 +632,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void OnCatalogLoaded()
     {
-        var slots = ColorSlots.Select(s => s.Color.ToWled()).ToList();
-        _allPalettes = _device.Palettes.Select(p => new PaletteItemViewModel(p) { Preview = ColorUtil.GradientFor(p.Stops, slots) }).ToList();
+        var slots = ColorSlots.Select(s => s.Color.ToWled(s.White)).ToList();
+        _allPalettes = _device.Palettes.Select(p => new PaletteItemViewModel(p) { Preview = ColorUtil.GradientFor(p.Stops, slots, SlotCct) }).ToList();
         var info = _device.Info;
         _allEffects = _device.Effects
             .Where(e => !e.IsReserved)

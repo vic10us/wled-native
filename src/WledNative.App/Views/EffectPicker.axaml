@@ -116,7 +116,7 @@
               <DataTemplate x:DataType="vm:ColorSlotViewModel">
                 <StackPanel IsVisible="{Binding IsVisible}" Spacing="2">
                   <Border Width="40" Height="40" CornerRadius="10" BorderBrush="#40808080" BorderThickness="1"
-                          Background="{Binding Color, Converter={StaticResource WledColorToBrush}}" />
+                          Background="{Binding Display}" />
                   <TextBlock Text="{Binding Label}" Classes="muted" HorizontalAlignment="Center" />
                 </StackPanel>
               </DataTemplate>

@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using WledNative.App.Converters;
 using WledNative.Core.Models;
 
 namespace WledNative.App.ViewModels;
@@ -27,9 +28,13 @@ public sealed partial class ColorSlotViewModel : ObservableObject
     public int Index { get; init; }
     [ObservableProperty] public partial string Label { get; set; } = "";
     [ObservableProperty] public partial bool IsVisible { get; set; } = true;
-    [ObservableProperty] public partial Color Color { get; set; } = Colors.Black;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Display))] public partial Color Color { get; set; } = Colors.Black;
     [ObservableProperty] public partial bool IsSelected { get; set; }
-    public byte White { get; set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Display))] public partial byte White { get; set; }
+    /// <summary>White balance for tinting the white channel (null when the strip has no CCT).</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Display))] public partial int? Cct { get; set; }
+    /// <summary>The slot as it looks on the LEDs, white channel included.</summary>
+    public IBrush Display => new SolidColorBrush(new WledColor(Color.R, Color.G, Color.B, White).Display(Cct).ToAvalonia());
 }
 
 public sealed partial class EffectItemViewModel(EffectInfo info, string family, string description, bool supported) : ObservableObject

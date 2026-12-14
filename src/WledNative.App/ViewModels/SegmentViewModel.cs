@@ -56,7 +56,7 @@ public sealed partial class SegmentViewModel : ObservableObject
             Reverse = s.Reverse; Mirror = s.Mirror;
             ReverseY = s.ReverseY; MirrorY = s.MirrorY; Transpose = s.Transpose;
             Is2D = is2D;
-            Swatch = s.Colors.Count > 0 ? Avalonia.Media.Brush.Parse(s.Colors[0].ToHex()) : null;
+            Swatch = s.Colors.Count > 0 ? Avalonia.Media.Brush.Parse(s.Colors[0].Display(_owner.HasCct ? s.Cct : null).ToHex()) : null;
             var fx = _owner.EffectName(s.Effect);
             Summary = is2D
                 ? $"{s.DisplayName} · {Start}-{Stop} × {StartY}-{StopY} · {fx}"

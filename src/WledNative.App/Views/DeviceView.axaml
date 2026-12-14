@@ -141,7 +141,7 @@
                                   CommandParameter="{Binding}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <Border Width="20" Height="20" CornerRadius="10" BorderBrush="#60808080" BorderThickness="1"
-                                Background="{Binding Color, Converter={StaticResource WledColorToBrush}}" />
+                                Background="{Binding Display}" />
                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                       </StackPanel>
                     </ToggleButton>

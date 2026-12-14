@@ -324,16 +324,21 @@ public sealed partial class DeviceViewModel
         if (seg is null) return "Previous";
         var fx = EffectName(seg.Effect);
         var pal = _device.Palettes.FirstOrDefault(p => p.Id == seg.Palette)?.Name;
-        return seg.Effect == 0 ? $"Solid {seg.Colors.FirstOrDefault().ToHex()}" : pal is null || !(SelectedEffect?.UsesPalette ?? true) ? fx : $"{fx} · {pal}";
+        return seg.Effect == 0 ? $"Solid {DescribeColor(seg.Colors.FirstOrDefault())}" : pal is null || !(SelectedEffect?.UsesPalette ?? true) ? fx : $"{fx} · {pal}";
     }
+
+    private static string DescribeColor(WledColor c) =>
+        c.W == 0 ? c.ToHex() : c.R + c.G + c.B == 0 ? $"white {c.W * 100 / 255}%" : $"{c.ToHex()} + white {c.W * 100 / 255}%";
 
     private IBrush DescribeBrush()
     {
         var seg = FocusSegment;
         if (seg is null) return Brushes.Gray;
         var pal = _device.Palettes.FirstOrDefault(p => p.Id == seg.Palette);
-        if (seg.Effect != 0 && pal is { Stops.Count: > 1 }) return ColorUtil.GradientFor(pal.Stops, seg.Colors);
-        return PreviewBrushes.FromColors(seg.Colors.Take(seg.Effect == 0 ? 1 : 3));
+        var cct = HasCct ? seg.Cct : (int?)null;
+        if (seg.Effect != 0 && pal is { Stops.Count: > 1 } && (SelectedEffect?.UsesPalette ?? true) && ShowPalette)
+            return ColorUtil.GradientFor(pal.Stops, seg.Colors, cct);
+        return PreviewBrushes.FromColors(seg.Colors.Take(seg.Effect == 0 ? 1 : 3), cct);
     }
 
     /// <summary>Remembers the current state before a big change (look, effect, palette, preset).</summary>

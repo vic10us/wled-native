@@ -15,6 +15,21 @@ public readonly record struct WledColor(byte R, byte G, byte B, byte W = 0)
 
     public string ToHex() => $"#{R:X2}{G:X2}{B:X2}";
 
+    /// <summary>
+    /// What the LEDs look like: the white channel added on top of RGB, tinted by the white balance
+    /// (CCT 0 = warm, 255 = cold; null = neutral). W is 0 in the result.
+    /// </summary>
+    public WledColor Display(int? cct = null)
+    {
+        if (W == 0) return this with { W = 0 };
+        var t = Math.Clamp(cct ?? 160, 0, 255) / 255.0;
+        // Warm white ~2700K (255,180,107) to cold ~6500K (244,243,255).
+        double wr = 255 + (244 - 255) * t, wg = 180 + (243 - 180) * t, wb = 107 + (255 - 107) * t;
+        var w = W;
+        byte Add(byte c, double tint) => (byte)Math.Min(255, c + w * tint / 255.0);
+        return new WledColor(Add(R, wr), Add(G, wg), Add(B, wb));
+    }
+
     public static WledColor FromHex(string hex)
     {
         var s = hex.TrimStart('#');

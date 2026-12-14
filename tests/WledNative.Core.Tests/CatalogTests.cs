@@ -90,3 +90,23 @@ public class CatalogTests
         static EffectInfo Fx(int id, string name) => new() { Id = id, Name = name, Metadata = EffectMetadata.Parse(name) };
     }
 }
+
+public class DisplayColorTests
+{
+    [Fact]
+    public void WhiteChannel_IsBlendedIntoDisplayColor()
+    {
+        Assert.Equal(new WledColor(10, 20, 30), new WledColor(10, 20, 30).Display()); // no white: unchanged
+        var pureWhite = new WledColor(0, 0, 0, 255);
+        var warm = pureWhite.Display(0);
+        var cold = pureWhite.Display(255);
+        Assert.Equal(new WledColor(255, 180, 107), warm);
+        Assert.Equal(new WledColor(244, 243, 255), cold);
+        Assert.True(warm.B < cold.B && warm.R > cold.R);
+        var mixed = new WledColor(255, 0, 0, 128).Display(255); // red + half cold white
+        Assert.Equal(255, mixed.R);
+        Assert.InRange(mixed.G, 115, 125);
+        Assert.InRange(mixed.B, 125, 130);
+        Assert.Equal(0, mixed.W);
+    }
+}
