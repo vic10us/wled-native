@@ -60,4 +60,34 @@ public class EngineTests
         Assert.Equal(256, px.Length);
         Assert.True(px.Count(p => p != default) > 100);
     }
+
+    [Fact]
+    public void Keeps_animating_when_the_clock_goes_backwards()
+    {
+        // WLED waits until "now" passes each segment's next frame time; a clock that jumps back must not freeze it.
+        var owner = new object();
+        var state = State("Rainbow");
+        for (var f = 0; f < 10; f++) Engine.Render(owner, 60, 1, state, (uint)(500_000 + f * 25));
+        var a = Engine.Render(owner, 60, 1, state, 1000);
+        var b = Engine.Render(owner, 60, 1, state, 1500);
+        Assert.NotEqual(a, b);
+    }
+
+    [Fact]
+    public void Switching_between_lights_of_different_sizes_keeps_working()
+    {
+        var rainbow = State("Solid", 255, true, new Segment { Start = 0, Stop = 120, Effect = Engine.EffectNames.ToList().IndexOf("Rainbow") });
+        var strip = new object();
+        var first = Engine.Render(strip, 120, 1, rainbow, 1000);
+        var octopus = Engine.EffectNames.ToList().IndexOf("Octopus");
+        var matrix = new object();
+        for (var f = 0; f < 5; f++)
+            Engine.Render(matrix, 16, 16, State("Solid", 255, true, new Segment { Start = 0, Stop = 16, StartY = 0, StopY = 16, Effect = octopus }), (uint)(2000 + f * 25));
+        var small = new object();
+        Engine.Render(small, 30, 1, State("Solid", 255, true, new Segment { Start = 0, Stop = 30, Effect = 0, Colors = [new(0, 0, 255)] }), 3000);
+        var again = Engine.Render(strip, 120, 1, rainbow, 4000);
+        Assert.Equal(120, again.Length);
+        Assert.True(again.Count(p => p != default) >= 115, $"only {again.Count(p => p != default)} of 120 LEDs lit after switching");
+        Assert.True(again.Skip(60).Count(p => p != default) >= 55);
+    }
 }

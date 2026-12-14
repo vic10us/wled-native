@@ -1802,7 +1802,7 @@ void WS2812FX::printSize() {
 void WS2812FX::loadCustomPalettes() { customPalettes.clear(); }
 
 //load custom mapping table from JSON file (called from finalizeInit() or deserializeState())
-bool WS2812FX::deserializeMap(uint8_t n) { if (customMappingTable) { delete[] customMappingTable; customMappingTable = nullptr; } customMappingSize = 0; return false; }
+bool WS2812FX::deserializeMap(uint8_t n) { if (customMappingTable) { delete[] customMappingTable; customMappingTable = nullptr; } customMappingSize = 0; currentLedmap = 0; if (n == 0 && isMatrix) setUpMatrix(); else { Segment::maxWidth = _length; Segment::maxHeight = 1; } return false; }
 
 uint16_t IRAM_ATTR WS2812FX::getMappedPixelIndex(uint16_t index) const {
   // convert logical address to physical

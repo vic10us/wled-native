@@ -22,6 +22,7 @@ public sealed class WledEngine
     public IReadOnlyList<string> EffectNames { get; }
 
     private int _width, _height = -1, _ledCount;
+    private uint _lastTime;
     private uint[] _buffer = [];
     private object? _owner;
 
@@ -61,6 +62,9 @@ public sealed class WledEngine
         return IntPtr.Zero; // fall back to the default search
     }
 
+    /// <summary>Forgets the current strip so the next <see cref="Render"/> starts the engine afresh.</summary>
+    public void Restart() { lock (Gate) _owner = null; }
+
     /// <summary>
     /// Renders one frame of <paramref name="state"/> on a strip (<paramref name="height"/> 1) or matrix at
     /// <paramref name="timeMs"/>. <paramref name="owner"/> identifies the caller: switching owner or size restarts the effects.
@@ -71,7 +75,7 @@ public sealed class WledEngine
         {
             height = Math.Max(1, height);
             width = Math.Max(1, width);
-            if (!ReferenceEquals(owner, _owner) || width != _width || height != _height)
+            if (!ReferenceEquals(owner, _owner) || width != _width || height != _height || timeMs < _lastTime)
             {
                 _ledCount = Native.fx_init(width, height, 1);
                 _buffer = new uint[Math.Max(1, _ledCount)];
@@ -81,6 +85,7 @@ public sealed class WledEngine
             if (segs.Length == 0) segs = [new FxSegment { stop = width, stopY = height, grouping = 1, on = 0 }];
             Native.fx_set_master(state.On ? 1 : 0, state.Brightness, Math.Max(0, state.Transition) * 100);
             Native.fx_set_segments(segs, segs.Length);
+            _lastTime = timeMs;
             var n = Native.fx_render(timeMs, _buffer, _buffer.Length);
             var px = new WledColor[n];
             for (var i = 0; i < n; i++)

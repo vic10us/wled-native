@@ -268,7 +268,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnGroupBrightnessChanged(int value)
     {
-        foreach (var d in Targets) d.Device.Patch(new JsonObject { ["bri"] = value, ["on"] = value > 0 });
+        foreach (var d in Targets) d.PatchThrottled(new JsonObject { ["bri"] = value, ["on"] = value > 0 });
     }
 
     /// <summary>Applies, on every checked device, the preset whose name matches the chosen one.</summary>

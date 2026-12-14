@@ -76,8 +76,7 @@ FX_API int fx_init(int width, int height, unsigned seed)
     p.width = width; p.height = height;
     strip.panel.push_back(p);
   }
-  strip.finalizeInit();
-  if (height > 1) strip.setUpMatrix();
+  strip.finalizeInit(); // also sets the strip/matrix size (see deserializeMap in prepare.py)
   strip.resetSegments();
   strip.setBrightness(255, true);
   strip.setTransition(0);
@@ -149,3 +148,7 @@ FX_API int fx_render(uint32_t now_ms, uint32_t* out, int max)
 
 // FastLED's 2D helpers call a user-supplied XY(); WLED's own 2D code doesn't rely on it.
 uint16_t XY(uint8_t x, uint8_t y) { return (uint16_t)(y * Segment::maxWidth + x); }
+
+/// Bytes of effect memory in use (WLED caps it; a leak would eventually starve effects). For diagnostics and tests.
+FX_API int fx_used_data() { return Segment::getUsedSegmentData(); }
+FX_API int fx_segment_count() { return strip.getSegmentsNum(); }

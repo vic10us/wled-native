@@ -386,6 +386,62 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public async Task TryInApp_SurvivesALongRandomSession()
+    {
+        await using var a = await FakeWledServer.StartAsync(name: "Desk", leds: 90);
+        await using var b = await FakeWledServer.StartAsync(name: "Shelf", leds: 40);
+        var (vm, _) = NewVm(UiMode.Pro, (a.Host, "Office"), (b.Host, "Office"));
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 880 };
+        window.Show();
+        vm.Start();
+        await Pump(() => vm.Devices.All(d => d.HasState && d.Looks.Count > 0 && d.Effects.Count > 100 && d.Presets.Count > 0), 15000);
+        var dev = vm.Devices[0];
+        vm.OpenDeviceCommand.Execute(dev);
+        vm.Preview = PreviewStyle.Room;
+        dev.StartTryingCommand.Execute(null);
+        var sentAtStart = a.ReceivedCommands.Count;
+        var rnd = new Random(7);
+        var effects = dev.AllEffects.ToList();
+        var palettes = dev.AllPalettes.ToList();
+        var looks = dev.Looks.ToList();
+        LiveFrame? lastFrame = null;
+        var stalls = 0;
+        for (var step = 0; step < 400; step++)
+        {
+            switch (rnd.Next(12))
+            {
+                case 0: dev.PickEffectCommand.Execute(effects[rnd.Next(effects.Count)]); break;
+                case 1: dev.PickPaletteCommand.Execute(palettes[rnd.Next(palettes.Count)]); break;
+                case 2: dev.ApplyLookCommand.Execute(looks[rnd.Next(looks.Count)]); break;
+                case 3: { var l = looks[rnd.Next(looks.Count)]; dev.PreviewLook(l); Dispatcher.UIThread.RunJobs(); dev.EndPreview(l); break; }
+                case 4: dev.Brightness = rnd.Next(1, 256); break;
+                case 5: dev.EditorColor = Avalonia.Media.Color.FromRgb((byte)rnd.Next(256), (byte)rnd.Next(256), (byte)rnd.Next(256)); break;
+                case 6: if (dev.EffectParams.Count > 0) dev.EffectParams[rnd.Next(dev.EffectParams.Count)].Value = rnd.Next(256); break;
+                case 7: if (dev.CanUndo) dev.UndoCommand.Execute(null); break;
+                case 8: if (dev.Segments.Count < 3) dev.AddSegmentCommand.Execute(null); else dev.Segments[^1].DeleteCommand.Execute(null); break;
+                case 9: await dev.ApplyPresetCommand.ExecuteAsync(dev.Presets[rnd.Next(dev.Presets.Count)]); break;
+                case 10: dev.On = !dev.On; break;
+                case 11: vm.SelectedDevice = rnd.Next(4) == 0 ? vm.Devices[1] : dev; break;
+            }
+            vm.SelectedDevice = dev;
+            await Task.Delay(40);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(dev.IsTrying);
+            // The preview keeps moving (unless the light is off or the look is static, which is fine for a few steps).
+            if (dev.On && ReferenceEquals(dev.LiveFrame, lastFrame)) stalls++; else stalls = 0;
+            Assert.True(stalls < 25, $"preview stopped at step {step}: fx={dev.SelectedEffect?.Name} src={dev.PreviewSource}");
+            lastFrame = dev.LiveFrame;
+        }
+        Assert.Equal(sentAtStart, a.ReceivedCommands.Count);
+        dev.PickEffectCommand.Execute(effects.First(e => e.Name == "Rainbow"));
+        dev.On = true;
+        await dev.SendToLightCommand.ExecuteAsync(null);
+        await Pump(() => Fx(a) == dev.Effects.First(e => e.Name == "Rainbow").Id && a.Snapshot()["on"]!.GetValue<bool>());
+        vm.Shutdown();
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task LightTheme_Renders()
     {
         await using var a = await FakeWledServer.StartAsync(name: "Kitchen", leds: 40);

@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WledNative.App.Converters;
+using WledNative.App.Services;
 using WledNative.Core.Api;
 using WledNative.Core.Models;
 
@@ -472,12 +473,15 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     /// <summary>Sends a whole segment-look patch to all selected segments.</summary>
     internal Task SendLook(JsonObject seg) => SafeSend(new JsonObject { ["seg"] = seg });
 
+    /// <summary>Queues a change (merged with others for a moment), or keeps it in the app while trying.</summary>
+    internal void PatchThrottled(JsonObject patch) { if (!Hold(patch)) _device.Patch(patch); }
+
     internal Task SafeSend(JsonObject patch) => Hold(patch) ? Task.CompletedTask : SafeAction(() => _device.SendAsync(patch));
 
     private static async Task SafeAction(Func<Task> a)
     {
         try { await a(); }
-        catch (Exception ex) { Debug.WriteLine($"WLED command failed: {ex.Message}"); }
+        catch (Exception ex) { Debug.WriteLine($"WLED command failed: {ex.Message}"); ErrorLog.Write("Command to light", ex); }
     }
 
     /// <summary>The segment whose values the controls display: first selected, else the main segment.</summary>

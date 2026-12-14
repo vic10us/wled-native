@@ -20,7 +20,11 @@ def stub(text, signature, body):
 
 fcn = (dst / "FX_fcn.cpp").read_text()
 fcn = stub(fcn, "void WS2812FX::loadCustomPalettes()", "customPalettes.clear();")
-fcn = stub(fcn, "bool WS2812FX::deserializeMap(uint8_t n)", "if (customMappingTable) { delete[] customMappingTable; customMappingTable = nullptr; } customMappingSize = 0; return false;")
+# No ledmap files on the desktop: keep the firmware's built-in behaviour (matrix map, or a plain strip as wide as the LEDs)
+# so switching between lights of different sizes doesn't leave the previous width behind.
+fcn = stub(fcn, "bool WS2812FX::deserializeMap(uint8_t n)",
+           "if (customMappingTable) { delete[] customMappingTable; customMappingTable = nullptr; } customMappingSize = 0; currentLedmap = 0; "
+           "if (n == 0 && isMatrix) setUpMatrix(); else { Segment::maxWidth = _length; Segment::maxHeight = 1; } return false;")
 (dst / "FX_fcn.cpp").write_text(fcn)
 
 fx2d = (dst / "FX_2Dfcn.cpp").read_text()
