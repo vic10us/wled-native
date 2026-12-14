@@ -9,6 +9,10 @@
     <EmbeddedResource Include="Catalog\*.json" />
   </ItemGroup>
   <ItemGroup>
+    <!-- WLED's effect engine, built by native/wledfx/build.sh (CI builds it for each platform). -->
+    <None Include="..\..\native\wledfx\out\**\*" Link="runtimes\%(RecursiveDir)native\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="WledNative.Core.Tests" />
   </ItemGroup>
 </Project>

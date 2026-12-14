@@ -31,6 +31,7 @@ The curated data lives in `src/WledNative.Core/Catalog/effects.json` and `looks.
 | **Devices** | Finds devices automatically (mDNS `_wled._tcp` plus each device's `/json/nodes` peer list), lets you add one by IP or hostname, and saves your list. Online, polling and offline states show live. Remove a device or open its web UI from the right-click menu. |
 | **Multi-device** | Tick any devices to control them as a group: all on/off, group brightness, apply a preset **by name** on each device, and copy the selected device's look (colors, effect, palette, parameters) to the group. Effects and palettes are matched by name, so this works across firmware versions. |
 | **Master** | Power, brightness, crossfade time, and a live LED preview over the WebSocket (`lv`) for both strips and 2D matrices. The preview can be off, a strip, or a **room view** that draws the lights installed in a kitchen, living room (TV backlight), bedroom, Christmas tree or house roofline, with glow and light spilling onto nearby surfaces. The setting is guessed from the light's room name and can be changed per light. Without live frames it approximates from the current colours. |
+| **Try in app** | Play with looks, effects, colours and segments without changing the light: changes stay in the app and the preview runs WLED's own effect engine (the firmware's `FX.cpp`, compiled for the desktop, see `native/wledfx`). **Send to light** applies everything in one go; **Discard** goes back to what the light has. The same engine draws the preview when a light doesn't stream its LEDs. |
 | **Colors** | Color wheel with hex/RGB/HSV input, three color slots (Fx/Bg/Cs, labelled by the effect's metadata), quick colors, random color, white channel (RGBW) and white balance (CCT). |
 | **Effects** | Family-grouped, device-aware picker with 2D and audio badges. Speed, intensity, Custom 1-3 and Option 1-3 controls appear, hide and get their labels from `/json/fxdata`. |
 | **Palettes** | Searchable list with gradient previews from `/json/palx`. Color-dependent palettes redraw when you change colors. Custom palettes are included. |
@@ -59,6 +60,7 @@ These still open in the device's web UI from the Info tab:
 ```
 src/WledNative.Core     Models, HTTP client, WebSocket, WledDevice (connection + throttling), mDNS discovery, settings store
 src/WledNative.App      Avalonia UI (MVVM with CommunityToolkit.Mvvm)
+native/wledfx           WLED's effect engine (firmware FX.cpp) built as a shared library for Try in app and simulated previews
 tools/WledNative.FakeDevice  Imitation WLED device (JSON API + WebSocket + live frames) for development and tests
 tests/WledNative.Core.Tests  Parsing unit tests + integration tests against the fake device
 tests/WledNative.App.Tests   Headless UI tests that drive the real window against fake devices and save screenshots
@@ -66,11 +68,14 @@ tests/WledNative.App.Tests   Headless UI tests that drive the real window agains
 
 ## Build & run
 
-Requires the .NET 10 SDK.
+Requires the .NET 10 SDK, plus a C++ compiler for WLED's effect engine (g++ or clang on Linux/macOS, MSYS2 MinGW64 on Windows).
 
 ```bash
+native/wledfx/build.sh
 dotnet run --project src/WledNative.App
 ```
+
+Without the engine the app still runs; previews (including Try in app) then fall back to an approximation drawn from colours and palettes.
 
 Without hardware, start one or more fake devices and add them by `127.0.0.1:<port>`:
 

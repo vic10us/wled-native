@@ -317,6 +317,75 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public async Task TryInApp_HoldsChanges_ThenSendsOrDiscards()
+    {
+        Assert.True(DeviceViewModel.CanSimulate, "native/wledfx not built: run native/wledfx/build.sh");
+        await using var a = await FakeWledServer.StartAsync(name: "Tree", leds: 120);
+        var (vm, _) = NewVm(UiMode.Intermediate, (a.Host, "Christmas tree"));
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 880 };
+        window.Show();
+        vm.Start();
+        vm.Theme = "Dark";
+        var dev = vm.Devices[0];
+        await Pump(() => dev.HasState && dev.Looks.Count > 0 && dev.Effects.Count > 100, 15000);
+        vm.OpenDeviceCommand.Execute(dev);
+        dev.ShowMoreControls = true;
+        vm.Preview = PreviewStyle.Off;
+
+        // ---- Start trying: preview comes on, nothing reaches the light ----
+        var fxBefore = Fx(a);
+        var briBefore = a.Snapshot()["bri"]!.GetValue<int>();
+        dev.StartTryingCommand.Execute(null);
+        Assert.True(dev.IsTrying);
+        Assert.True(vm.LivePreview);
+        var sent = a.ReceivedCommands.Count;
+
+        dev.PickEffectCommand.Execute(dev.Effects.First(e => e.Name == "Fire 2012"));
+        dev.Brightness = 200;
+        await Pump(() => dev.SelectedEffect?.Name == "Fire 2012" && dev.PreviewSource == "TRYING IN THE APP", 5000,
+            () => $"fx={dev.SelectedEffect?.Name} src={dev.PreviewSource}");
+        await Task.Delay(300);
+        Assert.Equal(sent, a.ReceivedCommands.Count);
+        Assert.Equal(fxBefore, Fx(a));
+        Assert.Equal(briBefore, a.Snapshot()["bri"]!.GetValue<int>());
+        Assert.Equal("Trying in the app", dev.CardSubtitle);
+
+        // The preview runs WLED's Fire 2012: lit and moving.
+        var f1 = dev.LiveFrame!.Pixels.ToArray();
+        await Pump(() => !dev.LiveFrame!.Pixels.SequenceEqual(f1), 3000);
+        Assert.Contains(dev.LiveFrame!.Pixels, p => p.R > 100);
+        Assert.True(window.GetVisualDescendants().OfType<Control>().First(c => c.Name == "TryBanner").IsEffectivelyVisible);
+        Shot(window, "30-try-strip");
+        vm.Preview = PreviewStyle.Room;
+        await Task.Delay(200);
+        Shot(window, "31-try-room-tree");
+
+        // Looks and undo stay in the app too.
+        dev.ApplyLookCommand.Execute(dev.Looks.First(l => l.Look.Effect == "Twinklefox" || l.Look.Effect == "Pacifica"));
+        await Pump(() => dev.SelectedEffect?.Name is "Twinklefox" or "Pacifica");
+        dev.UndoCommand.Execute(null);
+        await Pump(() => dev.SelectedEffect?.Name == "Fire 2012");
+        Assert.Equal(sent, a.ReceivedCommands.Count);
+
+        // ---- Send to light applies the draft in one go ----
+        await dev.SendToLightCommand.ExecuteAsync(null);
+        Assert.False(dev.IsTrying);
+        await Pump(() => Fx(a) == dev.Effects.First(e => e.Name == "Fire 2012").Id && a.Snapshot()["bri"]!.GetValue<int>() == 200);
+
+        // ---- Discard goes back to the light ----
+        dev.StartTryingCommand.Execute(null);
+        dev.PickEffectCommand.Execute(dev.Effects.First(e => e.Name == "Rainbow"));
+        await Pump(() => dev.SelectedEffect?.Name == "Rainbow");
+        await dev.DiscardTryingCommand.ExecuteAsync(null);
+        await Pump(() => dev.SelectedEffect?.Name == "Fire 2012");
+        Assert.Equal(dev.Effects.First(e => e.Name == "Fire 2012").Id, Fx(a));
+        Shot(window, "32-after-discard");
+
+        vm.Shutdown();
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task LightTheme_Renders()
     {
         await using var a = await FakeWledServer.StartAsync(name: "Kitchen", leds: 40);

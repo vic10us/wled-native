@@ -44,7 +44,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
         _device.StatusChanged += d => Dispatcher.UIThread.Post(() => Status = d.Status);
         _device.CatalogLoaded += _ => Dispatcher.UIThread.Post(OnCatalogLoaded);
         _device.PresetsChanged += _ => Dispatcher.UIThread.Post(OnPresetsChanged);
-        _device.LiveFrameReceived += (_, f) => Dispatcher.UIThread.Post(() => LiveFrame = f, DispatcherPriority.Background);
+        _device.LiveFrameReceived += (_, f) => Dispatcher.UIThread.Post(() => OnRealFrame(f), DispatcherPriority.Background);
 
         EffectParams =
         [
@@ -251,7 +251,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     [RelayCommand]
     private void AddSegment()
     {
-        var state = _device.State;
+        var state = CurrentState;
         if (state is null) return;
         var id = Enumerable.Range(0, MaxSegments).FirstOrDefault(i => state.Segments.All(s => s.Id != i), -1);
         if (id < 0) return;
@@ -277,6 +277,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
         if (Muted) return;
         values["id"] = id;
         var patch = new JsonObject { ["seg"] = new JsonArray(values) };
+        if (Hold(patch)) return;
         _lastLocalChange = DateTime.UtcNow;
         if (immediate || !values.ContainsKey("bri")) _ = SafeSend(patch);
         else _device.Patch(patch);
@@ -429,7 +430,13 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     // ---- plumbing ----
     public void Start() => _device.Start();
-    public void SetLiveView(bool enabled) { if (!enabled) LiveFrame = null; _device.SetLiveView(enabled); }
+    public void SetLiveView(bool enabled)
+    {
+        _previewWanted = enabled;
+        if (!enabled) LiveFrame = null;
+        _device.SetLiveView(enabled);
+        UpdateSimulation();
+    }
 
     private void Applying(Action a)
     {
@@ -446,7 +453,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void Local(JsonObject patch, bool throttle = false)
     {
-        if (Muted) return;
+        if (Muted || Hold(patch)) return;
         _lastLocalChange = DateTime.UtcNow;
         if (throttle) _device.Patch(patch);
         else _ = SafeSend(patch);
@@ -456,14 +463,16 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     private void SendSeg(string key, JsonNode value)
     {
         if (Muted) return;
+        var patch = new JsonObject { ["seg"] = new JsonObject { [key] = value } };
+        if (Hold(patch)) return;
         _lastLocalChange = DateTime.UtcNow;
-        _device.Patch(new JsonObject { ["seg"] = new JsonObject { [key] = value } });
+        _device.Patch(patch);
     }
 
     /// <summary>Sends a whole segment-look patch to all selected segments.</summary>
     internal Task SendLook(JsonObject seg) => SafeSend(new JsonObject { ["seg"] = seg });
 
-    internal Task SafeSend(JsonObject patch) => SafeAction(() => _device.SendAsync(patch));
+    internal Task SafeSend(JsonObject patch) => Hold(patch) ? Task.CompletedTask : SafeAction(() => _device.SendAsync(patch));
 
     private static async Task SafeAction(Func<Task> a)
     {
@@ -476,7 +485,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     {
         get
         {
-            var st = _device.State;
+            var st = CurrentState;
             if (st is null || st.Segments.Count == 0) return null;
             return st.Segments.FirstOrDefault(s => s.Selected)
                    ?? st.Segments.FirstOrDefault(s => s.Id == st.MainSegment)
@@ -504,7 +513,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void ApplyFromDevice()
     {
-        var st = _device.State;
+        var st = CurrentState;
         var info = _device.Info;
         if (info is not null)
         {
@@ -632,6 +641,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void OnCatalogLoaded()
     {
+        _effectMap = null;
         var slots = ColorSlots.Select(s => s.Color.ToWled(s.White)).ToList();
         _allPalettes = _device.Palettes.Select(p => new PaletteItemViewModel(p) { Preview = ColorUtil.GradientFor(p.Stops, slots, SlotCct) }).ToList();
         var info = _device.Info;
@@ -661,8 +671,8 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     {
         Presets.Clear();
         QuickLoadPresets.Clear();
-        var activeId = _device.State?.PresetId ?? -1;
-        var activePl = _device.State?.PlaylistId ?? -1;
+        var activeId = CurrentState?.PresetId ?? -1;
+        var activePl = CurrentState?.PlaylistId ?? -1;
         foreach (var p in _device.Presets)
         {
             var vm = new PresetViewModel(p) { IsActive = p.Id == activeId || p.Id == activePl };

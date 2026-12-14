@@ -28,13 +28,13 @@ public sealed partial class DeviceViewModel
     public IReadOnlyList<PaletteItemViewModel> AllPalettes => _allPalettes;
 
     /// <summary>Second line on the Home card: what's showing, or why it's not.</summary>
-    public string CardSubtitle => !IsOnline ? StatusText : !On ? "Off" : ActiveLookName ?? DescribeCurrent();
+    public string CardSubtitle => !IsOnline ? StatusText : IsTrying ? "Trying in the app" : !On ? "Off" : ActiveLookName ?? DescribeCurrent();
 
     public void AttachPrefs(UserPrefs prefs)
     {
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(On) or nameof(Status) or nameof(ActiveLookName) or nameof(CurrentBrush))
+            if (e.PropertyName is nameof(On) or nameof(Status) or nameof(ActiveLookName) or nameof(CurrentBrush) or nameof(IsTrying))
                 OnPropertyChanged(nameof(CardSubtitle));
         };
         _prefs = prefs;
@@ -308,7 +308,7 @@ public sealed partial class DeviceViewModel
     /// <summary>Snapshot of the current state that can be posted back to /json/state.</summary>
     public JsonObject CaptureState()
     {
-        var st = _device.State;
+        var st = CurrentState;
         if (st is null) return new JsonObject();
         var node = JsonSerializer.SerializeToNode(st, WledClient.JsonOptions)!.AsObject();
         foreach (var k in new[] { "ps", "pl", "nl", "udpn", "lor", "mainseg" }) node.Remove(k);

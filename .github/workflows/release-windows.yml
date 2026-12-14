@@ -27,6 +27,13 @@ jobs:
           V="${{ github.event.inputs.version }}"
           [ -z "$V" ] && V="${GITHUB_REF_NAME#v}"
           echo "VERSION=$V" >> "$GITHUB_ENV"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Build WLED effect engine
+        shell: msys2 {0}
+        run: native/wledfx/build.sh win-x64
       - name: Test
         run: dotnet test WledNative.slnx -c Release
       - name: Build installer and publish release

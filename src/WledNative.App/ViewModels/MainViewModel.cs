@@ -157,6 +157,7 @@ public sealed partial class MainViewModel : ObservableObject
                 case nameof(DeviceViewModel.Name): SaveSettings(); break;
                 case nameof(DeviceViewModel.Room): RebuildRooms(); SaveSettings(); break;
                 case nameof(DeviceViewModel.PreviewScene): SaveSettings(); break;
+                case nameof(DeviceViewModel.IsTrying) when vm.IsTrying && !LivePreview: LivePreview = true; break; // trying needs a preview to see anything
                 case nameof(DeviceViewModel.On) or nameof(DeviceViewModel.Status): UpdateRoomSummaries(); break;
             }
         };

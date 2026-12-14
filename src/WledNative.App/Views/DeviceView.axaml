@@ -30,11 +30,27 @@
                            Text="{Binding Room, UpdateSourceTrigger=LostFocus}"
                            ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).RoomNames}"
                            ToolTip.Tip="Group this light under a room on the Home screen" />
+          <Button x:Name="TryButton" Content="Try in app" Command="{Binding StartTryingCommand}" IsVisible="{Binding !IsTrying}" IsEnabled="{Binding IsOnline}"
+                  ToolTip.Tip="Play with looks, effects and colours without changing the light. Send them when you like the result." />
           <Button Content="Undo" IsEnabled="{Binding CanUndo}" Command="{Binding UndoCommand}" ToolTip.Tip="Go back to what was on before (Ctrl+Z)" />
           <Button Content="Web UI" Command="{Binding OpenWebUiCommand}" CommandParameter="" IsVisible="{Binding IsPro}"
                   ToolTip.Tip="Open the device's own web interface" />
         </StackPanel>
       </Grid>
+
+      <Border x:Name="TryBanner" Classes="card" Padding="12,8" IsVisible="{Binding IsTrying}"
+              Background="{DynamicResource AppAccentSoftBrush}" BorderBrush="{DynamicResource AppAccentBrush}" BorderThickness="1">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+            <Button Content="Discard" Command="{Binding DiscardTryingCommand}" ToolTip.Tip="Forget these changes; show what the light has" />
+            <Button Content="Send to light" Classes="accent" Command="{Binding SendToLightCommand}" ToolTip.Tip="Make the light look like this" />
+          </StackPanel>
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+            <Run Text="Trying in the app" FontWeight="SemiBold" />
+            <Run Text=" · your light isn't changing. The preview runs WLED's own effects." />
+          </TextBlock>
+        </DockPanel>
+      </Border>
 
       <Border Classes="card" Padding="10,6" Background="#22E74C3C" IsVisible="{Binding !IsOnline}">
         <TextBlock TextWrapping="Wrap">
@@ -62,11 +78,9 @@
             <Button x:Name="RoomPreviewButton" Classes="ghost" Classes.on="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewRoom}" Content="Room"
                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetPreviewCommand}" CommandParameter="Room" ToolTip.Tip="Show the lights where they are installed" />
           </StackPanel>
-          <Panel VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).LivePreview}">
-            <TextBlock Classes="eyebrow" Text="PREVIEW · LIVE FROM THE LIGHT" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <TextBlock Classes="eyebrow" Text="PREVIEW · APPROXIMATE" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNull}}"
-                       ToolTip.Tip="The light isn't streaming its LEDs, so this is drawn from its colours and palette" />
-          </Panel>
+          <TextBlock x:Name="PreviewCaption" Classes="eyebrow" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).LivePreview}"
+                     Text="{Binding PreviewSource, StringFormat='PREVIEW · {0}', TargetNullValue='PREVIEW', FallbackValue='PREVIEW'}"
+                     ToolTip.Tip="Live: the light's own LEDs. Simulated: WLED's effects running in the app. Approximate: drawn from colours and palette." />
           <TextBlock Classes="eyebrow" Text="PREVIEW · OFF" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewOff}" />
         </DockPanel>
         <Panel IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewStrip}">
@@ -133,7 +147,8 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
           <Button Content="Undo" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" />
-          <Button Content="Save as preset" Classes="accent" Command="{Binding SaveLookAsPresetCommand}" />
+          <Button Content="Save as preset" Classes="accent" Command="{Binding SaveLookAsPresetCommand}" IsVisible="{Binding !IsTrying}" />
+          <Button Content="Send to light" Classes="accent" Command="{Binding SendToLightCommand}" IsVisible="{Binding IsTrying}" />
         </StackPanel>
         <ctl:StripSwatch DockPanel.Dock="Left" Width="120" Height="16" LedSize="6" Animate="True" Fill="{Binding CurrentBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
         <Panel VerticalAlignment="Center">
@@ -276,7 +291,8 @@
                   <CheckBox Content="Include brightness" IsChecked="{Binding NewPresetIncludeBrightness}" />
                   <CheckBox Content="Save segment bounds" IsChecked="{Binding NewPresetSaveSegmentBounds}" />
                   <CheckBox Content="Selected segments only" IsChecked="{Binding NewPresetSelectedOnly}" />
-                  <Button Content="Save preset" Command="{Binding SavePresetCommand}" HorizontalAlignment="Stretch" />
+                  <Button Content="Save preset" Command="{Binding SavePresetCommand}" HorizontalAlignment="Stretch" IsEnabled="{Binding !IsTrying}"
+                          ToolTip.Tip="Saves what the light is showing. While trying in the app, send to the light first." />
                 </StackPanel>
               </Border>
 
