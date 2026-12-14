@@ -4,7 +4,27 @@ A native desktop controller for [WLED](https://kno.wled.ge) devices on **Windows
 .NET 10 and [Avalonia 12](https://avaloniaui.net). It manages many WLED devices at once and talks to each one
 through WLED's JSON API and WebSocket.
 
-## Features (first pass: core control)
+## Modes and finding the right look
+
+WLED has about 180 effects and 70 palettes. The app keeps that manageable:
+
+- **Three modes** (picked on first run, changeable from the sidebar). Nothing is removed in any mode; it's only tucked away.
+  - **Beginner** starts at Home and opens a light on its looks only. A "More controls for this light" link shows the full controls for that light without changing the mode.
+  - **Intermediate** starts at Home. A light's page has these tabs: Looks, Color, Effects, Presets, Segments, and Timer & Sync. Effects show speed and intensity only.
+  - **Pro** opens straight onto a light. It adds a to-scale segment bar (drag the edges to resize, Ctrl+click to select several), every effect slider and option, the Info tab and Web UI.
+- **Home** groups lights into rooms. Each light card shows an animated preview of what's on it, a power switch and a brightness slider. Tick several lights and a group bar appears: on/off, brightness, apply a look or a preset by name, match the open light, or save as a scene. **Scenes** remember how several lights look and apply them together.
+- **Looks** are 48 curated effect + palette + settings combinations sorted into six moods: Cozy, Calm, Focus, Nature, Party and Seasonal. Rest the pointer on a look to try it on the lights; move away and the previous state comes back. Click to keep it. You can favorite a look, or save it as a device preset.
+- **Smart effect picker**:
+  - Effects are grouped into 13 families (for example Fire & heat, Water & sky, Sparkle & twinkle), each with a one-line description and a star or hide button.
+  - "Only what works here" is on by default. It hides 2D-only effects on strips and sound-reactive effects on devices without the AudioReactive usermod.
+  - Search covers every family.
+  - The palette panel starts with palettes suggested for the selected effect, then lists every palette grouped by color. The groups are worked out from each palette's actual gradient. If an effect doesn't use a palette, the panel says so instead of listing palettes that do nothing.
+- **Undo and Recent**: looks, effects, palettes, presets and scenes record what was on before. Ctrl+Z or the Recent rail goes back.
+- **Ctrl+K** searches lights, looks, effects, palettes, presets, scenes and actions. Use ↑↓ and Enter to run one.
+
+The curated data lives in `src/WledNative.Core/Catalog/effects.json` and `looks.json`, generated from WLED v0.15.3's `FX.cpp`. Effects the catalog doesn't know about go into a family based on their metadata (2D or audio), or into Other.
+
+## Features (core control)
 
 | Area | What you can do |
 |---|---|
@@ -12,7 +32,7 @@ through WLED's JSON API and WebSocket.
 | **Multi-device** | Tick any devices to control them as a group: all on/off, group brightness, apply a preset **by name** on each device, and copy the selected device's look (colors, effect, palette, parameters) to the group. Effects and palettes are matched by name, so this works across firmware versions. |
 | **Master** | Power, brightness, crossfade time, and a live LED preview over the WebSocket (`lv`) for both strips and 2D matrices. |
 | **Colors** | Color wheel with hex/RGB/HSV input, three color slots (Fx/Bg/Cs, labelled by the effect's metadata), quick colors, random color, white channel (RGBW) and white balance (CCT). |
-| **Effects** | Searchable list with 2D and audio badges. Speed, intensity, Custom 1-3 and Option 1-3 controls appear, hide and get their labels from `/json/fxdata`. |
+| **Effects** | Family-grouped, device-aware picker with 2D and audio badges. Speed, intensity, Custom 1-3 and Option 1-3 controls appear, hide and get their labels from `/json/fxdata`. |
 | **Palettes** | Searchable list with gradient previews from `/json/palx`. Color-dependent palettes redraw when you change colors. Custom palettes are included. |
 | **Segments** | Add, delete, select, power and dim segments. Edit name, start/stop (and Y for 2D), grouping, spacing and offset. Toggle reverse, mirror, freeze and the 2D-only options. Changes go to the selected segments, just as in the WLED UI. |
 | **Presets & playlists** | Apply, save the current state as a new preset (with quick-load label, brightness, segment bounds and selected-only options), overwrite or delete a preset. A playlist editor covers entries, duration, fade, repeat, end preset and shuffle. Quick-load buttons sit in the header. The list reloads when the presets file on the device changes. |

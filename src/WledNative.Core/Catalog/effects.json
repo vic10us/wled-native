@@ -1,0 +1,1768 @@
+{
+  "version": 1,
+  "source": "wled/WLED tag v0.15.3 (commit 58a84b653672b3611bc90cbf1b52bd1615132468) wled00/FX.cpp + wled00/FX_fcn.cpp JSON_palette_names",
+  "families": [
+    {
+      "id": "solid",
+      "name": "Solid & static"
+    },
+    {
+      "id": "breathe",
+      "name": "Breathe & fade"
+    },
+    {
+      "id": "fire",
+      "name": "Fire & heat"
+    },
+    {
+      "id": "water",
+      "name": "Water & sky"
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow & cycle"
+    },
+    {
+      "id": "sparkle",
+      "name": "Sparkle & twinkle"
+    },
+    {
+      "id": "chase",
+      "name": "Chase & running"
+    },
+    {
+      "id": "noise",
+      "name": "Noise & plasma"
+    },
+    {
+      "id": "physics",
+      "name": "Bounce & physics"
+    },
+    {
+      "id": "holiday",
+      "name": "Holiday & fun"
+    },
+    {
+      "id": "audio",
+      "name": "Sound reactive"
+    },
+    {
+      "id": "matrix",
+      "name": "2D matrix"
+    },
+    {
+      "id": "other",
+      "name": "Other"
+    }
+  ],
+  "effects": {
+    "Solid": {
+      "family": "solid",
+      "desc": "One steady color across the whole strip",
+      "palettes": []
+    },
+    "Blink": {
+      "family": "other",
+      "desc": "Whole strip flashes on and off",
+      "palettes": [
+        "* Color 1",
+        "Party",
+        "Rainbow"
+      ]
+    },
+    "Blink Rainbow": {
+      "family": "rainbow",
+      "desc": "Flashes on and off, changing hue each time",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Strobe": {
+      "family": "other",
+      "desc": "Short bright strobe flashes",
+      "palettes": [
+        "* Color 1",
+        "Party",
+        "Rainbow"
+      ]
+    },
+    "Strobe Rainbow": {
+      "family": "rainbow",
+      "desc": "Strobe flashes that step through hues",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Wipe": {
+      "family": "chase",
+      "desc": "Color fills the strip, then the second color wipes over",
+      "palettes": [
+        "* Colors 1&2",
+        "Rainbow",
+        "Party",
+        "Sunset"
+      ]
+    },
+    "Sweep": {
+      "family": "chase",
+      "desc": "Color wipes in, then sweeps back the other way",
+      "palettes": [
+        "* Colors 1&2",
+        "Rainbow",
+        "Party",
+        "Ocean"
+      ]
+    },
+    "Wipe Random": {
+      "family": "chase",
+      "desc": "Successive wipes, each in a new random color",
+      "palettes": [
+        "Default",
+        "Rainbow",
+        "Party",
+        "Pastel"
+      ]
+    },
+    "Sweep Random": {
+      "family": "chase",
+      "desc": "Back-and-forth wipes in random colors",
+      "palettes": [
+        "Default",
+        "Rainbow",
+        "Party",
+        "Pastel"
+      ]
+    },
+    "Random Colors": {
+      "family": "solid",
+      "desc": "Whole strip fades to a new random color",
+      "palettes": [
+        "Default",
+        "Pastel",
+        "Rainbow",
+        "Party"
+      ]
+    },
+    "Dynamic": {
+      "family": "sparkle",
+      "desc": "Every LED jumps to its own random color",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "Dynamic Smooth": {
+      "family": "sparkle",
+      "desc": "Every LED drifts smoothly to random colors",
+      "palettes": [
+        "Party",
+        "Pastel",
+        "Rainbow",
+        "Tiamat"
+      ]
+    },
+    "Breathe": {
+      "family": "breathe",
+      "desc": "Slow pulse in and out, like breathing",
+      "palettes": [
+        "* Color 1",
+        "Ocean",
+        "Sunset",
+        "Pastel"
+      ]
+    },
+    "Fade": {
+      "family": "breathe",
+      "desc": "Smooth fade between the two colors",
+      "palettes": [
+        "* Colors 1&2",
+        "Sunset",
+        "Ocean",
+        "Pastel"
+      ]
+    },
+    "Scan": {
+      "family": "chase",
+      "desc": "A dot sweeps back and forth",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Party",
+        "Icefire"
+      ]
+    },
+    "Scan Dual": {
+      "family": "chase",
+      "desc": "Two dots sweep from opposite ends",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Party",
+        "Icefire"
+      ]
+    },
+    "Colorloop": {
+      "family": "rainbow",
+      "desc": "Whole strip cycles slowly through all hues",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Rainbow": {
+      "family": "rainbow",
+      "desc": "Moving rainbow spread along the strip",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Theater": {
+      "family": "chase",
+      "desc": "Marquee-style crawling lights with gaps",
+      "palettes": [
+        "* Colors 1&2",
+        "Rainbow",
+        "Party",
+        "Jul"
+      ]
+    },
+    "Theater Rainbow": {
+      "family": "chase",
+      "desc": "Marquee crawling lights in rainbow hues",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Running Dual": {
+      "family": "chase",
+      "desc": "Two color waves running in opposite directions",
+      "palettes": [
+        "* Colors 1&2",
+        "Red & Blue",
+        "Ocean",
+        "Rainbow"
+      ]
+    },
+    "Running": {
+      "family": "chase",
+      "desc": "Smooth sine waves of light rolling along",
+      "palettes": [
+        "* Color 1",
+        "Ocean",
+        "Rainbow",
+        "Sunset"
+      ]
+    },
+    "Saw": {
+      "family": "chase",
+      "desc": "Sawtooth bands of color sliding along",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Sunset"
+      ]
+    },
+    "Twinkle": {
+      "family": "sparkle",
+      "desc": "LEDs light up one by one, then reset",
+      "palettes": [
+        "Party",
+        "Pastel",
+        "Rainbow",
+        "Jul"
+      ]
+    },
+    "Dissolve": {
+      "family": "sparkle",
+      "desc": "Pixels randomly dissolve between two colors",
+      "palettes": [
+        "* Colors 1&2",
+        "Party",
+        "Pastel",
+        "Ocean"
+      ]
+    },
+    "Dissolve Rnd": {
+      "family": "sparkle",
+      "desc": "Pixels dissolve into random colors",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "Sparkle": {
+      "family": "sparkle",
+      "desc": "Single bright pixels flash on a background",
+      "palettes": [
+        "* Color 1",
+        "Party",
+        "Rainbow",
+        "Icefire"
+      ]
+    },
+    "Sparkle Dark": {
+      "family": "sparkle",
+      "desc": "Dark pixels flicker over a lit background",
+      "palettes": [
+        "* Color 1",
+        "Ocean",
+        "Sunset",
+        "Party"
+      ]
+    },
+    "Sparkle+": {
+      "family": "sparkle",
+      "desc": "Dense bright sparkles over a lit background",
+      "palettes": [
+        "* Color 1",
+        "Party",
+        "Rainbow",
+        "Icefire"
+      ]
+    },
+    "Strobe Mega": {
+      "family": "other",
+      "desc": "Rapid bursts of strobe flashes",
+      "palettes": [
+        "* Color 1",
+        "Party",
+        "Rainbow",
+        "Red & Blue"
+      ]
+    },
+    "Android": {
+      "family": "chase",
+      "desc": "A bar grows and shrinks as it travels",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Party",
+        "Ocean"
+      ]
+    },
+    "Chase": {
+      "family": "chase",
+      "desc": "Colored blocks chase along the strip",
+      "palettes": [
+        "* Colors 1&2",
+        "Rainbow",
+        "Party",
+        "Jul"
+      ]
+    },
+    "Chase Random": {
+      "family": "chase",
+      "desc": "Chase that leaves random colors behind",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "Chase Rainbow": {
+      "family": "chase",
+      "desc": "Chasing block over a rainbow background",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Rainbow Runner": {
+      "family": "chase",
+      "desc": "Rainbow segment runs over a background color",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Colorful": {
+      "family": "holiday",
+      "desc": "Blocks of 3-4 colors stepping along",
+      "palettes": [
+        "* Colors Only",
+        "Party",
+        "C9",
+        "Jul"
+      ]
+    },
+    "Traffic Light": {
+      "family": "holiday",
+      "desc": "Cycles green, yellow, red like a signal",
+      "palettes": [
+        "Default",
+        "* Colors Only",
+        "Party",
+        "Rainbow"
+      ]
+    },
+    "Chase Flash": {
+      "family": "chase",
+      "desc": "Flashing chase over a background color",
+      "palettes": [
+        "* Colors 1&2",
+        "Rainbow",
+        "Party",
+        "Jul"
+      ]
+    },
+    "Chase Flash Rnd": {
+      "family": "chase",
+      "desc": "Flashing chase that leaves random colors",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "Chase 2": {
+      "family": "chase",
+      "desc": "Alternating color stripes moving along",
+      "palettes": [
+        "* Colors 1&2",
+        "Red & Blue",
+        "Jul",
+        "Rainbow"
+      ]
+    },
+    "Stream": {
+      "family": "chase",
+      "desc": "Random color zones streaming along",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "Scanner": {
+      "family": "chase",
+      "desc": "Larson scanner: a dot with fading trail sweeps",
+      "palettes": [
+        "* Color 1",
+        "Lava",
+        "Rainbow",
+        "Icefire"
+      ]
+    },
+    "Scanner Dual": {
+      "family": "chase",
+      "desc": "Two scanner dots with trails crossing",
+      "palettes": [
+        "* Color 1",
+        "Lava",
+        "Rainbow",
+        "Icefire"
+      ]
+    },
+    "Lighthouse": {
+      "family": "chase",
+      "desc": "A comet with a fading tail circles round",
+      "palettes": [
+        "* Color 1",
+        "Ocean",
+        "Rainbow",
+        "Sunset"
+      ]
+    },
+    "Fireworks": {
+      "family": "holiday",
+      "desc": "Random bursts of color that fade out",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Jul",
+        "Pastel"
+      ]
+    },
+    "Rain": {
+      "family": "water",
+      "desc": "Colored drops falling down the strip",
+      "palettes": [
+        "Ocean",
+        "Breeze",
+        "Cyane",
+        "Rainbow"
+      ]
+    },
+    "Fire Flicker": {
+      "family": "fire",
+      "desc": "Uneven flickering like firelight",
+      "palettes": [
+        "Fire",
+        "Lava",
+        "* Color 1",
+        "Orangery"
+      ]
+    },
+    "Gradient": {
+      "family": "chase",
+      "desc": "A soft gradient band moving along",
+      "palettes": [
+        "* Colors 1&2",
+        "Sunset",
+        "Ocean",
+        "Rainbow"
+      ]
+    },
+    "Loading": {
+      "family": "chase",
+      "desc": "Progress-bar style sweep that fades",
+      "palettes": [
+        "* Color 1",
+        "Ocean",
+        "Rainbow",
+        "Icefire"
+      ]
+    },
+    "Two Dots": {
+      "family": "chase",
+      "desc": "Two colored dots bouncing back and forth",
+      "palettes": [
+        "* Colors 1&2",
+        "Red & Blue",
+        "Rainbow",
+        "Party"
+      ]
+    },
+    "Fairy": {
+      "family": "sparkle",
+      "desc": "Fairy-light flashers over a soft glow",
+      "palettes": [
+        "Party",
+        "Jul",
+        "Pastel",
+        "Fairy Reaf"
+      ]
+    },
+    "Fairytwinkle": {
+      "family": "sparkle",
+      "desc": "Gentle fairy-light twinkles fading in and out",
+      "palettes": [
+        "Pastel",
+        "Jul",
+        "Fairy Reaf",
+        "Party"
+      ]
+    },
+    "Chase 3": {
+      "family": "chase",
+      "desc": "Three-color stripes running along",
+      "palettes": [
+        "* Colors Only",
+        "Jul",
+        "Red & Blue",
+        "Party"
+      ]
+    },
+    "ICU": {
+      "family": "other",
+      "desc": "Two 'eyes' that look around and blink",
+      "palettes": [
+        "* Color 1",
+        "Red Flash",
+        "Rainbow",
+        "Ocean"
+      ]
+    },
+    "Tri Wipe": {
+      "family": "chase",
+      "desc": "Wipes through color 1, 2 and 3 in turn",
+      "palettes": [
+        "* Colors Only",
+        "Jul",
+        "Party",
+        "Rainbow"
+      ]
+    },
+    "Tri Fade": {
+      "family": "breathe",
+      "desc": "Smooth fade between three colors",
+      "palettes": [
+        "* Colors Only",
+        "Sunset",
+        "Ocean",
+        "Pastel"
+      ]
+    },
+    "Multi Comet": {
+      "family": "chase",
+      "desc": "Several comets with tails racing along",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Stream 2": {
+      "family": "chase",
+      "desc": "Random colors streaming in from one end",
+      "palettes": []
+    },
+    "Oscillate": {
+      "family": "physics",
+      "desc": "Overlapping color bars sliding and blending",
+      "palettes": []
+    },
+    "Lightning": {
+      "family": "water",
+      "desc": "Sudden lightning flashes in a dark sky",
+      "palettes": [
+        "* Color 1",
+        "Cyane",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Pride 2015": {
+      "family": "rainbow",
+      "desc": "Shifting, breathing rainbow waves",
+      "palettes": []
+    },
+    "Juggle": {
+      "family": "physics",
+      "desc": "Colored dots weaving in and out",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Tiamat",
+        "Pastel"
+      ]
+    },
+    "Palette": {
+      "family": "rainbow",
+      "desc": "Shows the palette itself, slowly shifting",
+      "palettes": [
+        "Rainbow",
+        "Sunset",
+        "Ocean",
+        "Aurora"
+      ]
+    },
+    "Fire 2012": {
+      "family": "fire",
+      "desc": "Realistic flames rising from one end",
+      "palettes": [
+        "Fire",
+        "Lava",
+        "Icefire",
+        "Red Shift"
+      ]
+    },
+    "Colorwaves": {
+      "family": "rainbow",
+      "desc": "Smooth rolling waves of palette color",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Sunset",
+        "Tiamat"
+      ]
+    },
+    "Bpm": {
+      "family": "rainbow",
+      "desc": "Pulsing palette stripes in time to a beat",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Fill Noise": {
+      "family": "noise",
+      "desc": "Slowly morphing noise pattern",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Lava",
+        "Forest"
+      ]
+    },
+    "Noise 1": {
+      "family": "noise",
+      "desc": "Flowing noise pattern, style 1",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Lava",
+        "Forest"
+      ]
+    },
+    "Noise 2": {
+      "family": "noise",
+      "desc": "Flowing noise pattern, style 2",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Lava",
+        "Forest"
+      ]
+    },
+    "Noise 3": {
+      "family": "noise",
+      "desc": "Flowing noise pattern, style 3",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Lava",
+        "Forest"
+      ]
+    },
+    "Noise 4": {
+      "family": "noise",
+      "desc": "Flowing noise pattern, style 4",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Lava",
+        "Forest"
+      ]
+    },
+    "Colortwinkles": {
+      "family": "sparkle",
+      "desc": "Pixels slowly glow up and fade in color",
+      "palettes": [
+        "Party",
+        "Pastel",
+        "Jul",
+        "Fairy Reaf"
+      ]
+    },
+    "Lake": {
+      "family": "water",
+      "desc": "Gentle shimmering water surface",
+      "palettes": [
+        "Ocean",
+        "Atlantica",
+        "Cyane",
+        "Breeze"
+      ]
+    },
+    "Meteor": {
+      "family": "chase",
+      "desc": "Meteor streak with a sparkling tail",
+      "palettes": [
+        "Rainbow",
+        "Icefire",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Meteor Smooth": {
+      "family": "chase",
+      "desc": "Meteor streak with a smooth tail",
+      "palettes": [
+        "Rainbow",
+        "Icefire",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Railway": {
+      "family": "chase",
+      "desc": "Alternating pixels swap like crossing lights",
+      "palettes": [
+        "* Colors 1&2",
+        "Red & Blue",
+        "Icefire",
+        "Sunset"
+      ]
+    },
+    "Ripple": {
+      "family": "water",
+      "desc": "Ripples spreading out like drops in water",
+      "palettes": [
+        "Ocean",
+        "Rainbow",
+        "Breeze",
+        "Cyane"
+      ]
+    },
+    "Ripple Rainbow": {
+      "family": "water",
+      "desc": "Rainbow ripples on a shifting background",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Twinklefox": {
+      "family": "sparkle",
+      "desc": "Soft random twinkles that fade in and out",
+      "palettes": [
+        "Party",
+        "Jul",
+        "Pastel",
+        "Fairy Reaf"
+      ]
+    },
+    "Twinklecat": {
+      "family": "sparkle",
+      "desc": "Quick random twinkles that pop and fade",
+      "palettes": [
+        "Party",
+        "Jul",
+        "Pastel",
+        "Fairy Reaf"
+      ]
+    },
+    "Halloween Eyes": {
+      "family": "holiday",
+      "desc": "Pairs of glowing eyes that blink and vanish",
+      "palettes": [
+        "* Color 1",
+        "Red Flash",
+        "Orangery",
+        "Lava"
+      ]
+    },
+    "Solid Pattern": {
+      "family": "solid",
+      "desc": "Static repeating blocks of two colors",
+      "palettes": [
+        "* Colors 1&2",
+        "Jul",
+        "Red & Blue",
+        "Party"
+      ]
+    },
+    "Solid Pattern Tri": {
+      "family": "solid",
+      "desc": "Static repeating blocks of three colors",
+      "palettes": []
+    },
+    "Spots": {
+      "family": "other",
+      "desc": "Evenly spaced spots of light",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Party",
+        "Ocean"
+      ]
+    },
+    "Spots Fade": {
+      "family": "breathe",
+      "desc": "Spots that grow and fade in place",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Party",
+        "Ocean"
+      ]
+    },
+    "Bouncing Balls": {
+      "family": "physics",
+      "desc": "Balls bouncing under gravity",
+      "palettes": [
+        "* Colors Only",
+        "Rainbow",
+        "Party",
+        "Pastel"
+      ]
+    },
+    "Rolling Balls": {
+      "family": "physics",
+      "desc": "Balls rolling and colliding",
+      "palettes": [
+        "* Colors Only",
+        "Rainbow",
+        "Party",
+        "Pastel"
+      ]
+    },
+    "Sinelon": {
+      "family": "chase",
+      "desc": "A dot sweeps back and forth with a trail",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Sinelon Dual": {
+      "family": "chase",
+      "desc": "Two sweeping dots with trails",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Sinelon Rainbow": {
+      "family": "chase",
+      "desc": "Sweeping dot that changes hue as it moves",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Rainbow Bands",
+        "Pastel"
+      ]
+    },
+    "Glitter": {
+      "family": "sparkle",
+      "desc": "Rainbow base with white glitter sparkles",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Jul"
+      ]
+    },
+    "Solid Glitter": {
+      "family": "sparkle",
+      "desc": "Solid color with glitter sparkles",
+      "palettes": []
+    },
+    "Popcorn": {
+      "family": "physics",
+      "desc": "Kernels popping up and falling back",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "* Colors Only"
+      ]
+    },
+    "Candle": {
+      "family": "fire",
+      "desc": "Single soft candle-like flicker",
+      "palettes": [
+        "* Color 1",
+        "Fire",
+        "Lava",
+        "Orangery"
+      ]
+    },
+    "Candle Multi": {
+      "family": "fire",
+      "desc": "Many candles flickering independently",
+      "palettes": [
+        "* Color 1",
+        "Fire",
+        "Lava",
+        "Orangery"
+      ]
+    },
+    "Fireworks Starburst": {
+      "family": "holiday",
+      "desc": "Bursts that scatter sparks outward",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Jul",
+        "Icefire"
+      ]
+    },
+    "Fireworks 1D": {
+      "family": "holiday",
+      "desc": "Rockets launch and explode into sparks",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Jul",
+        "Icefire"
+      ]
+    },
+    "Drip": {
+      "family": "water",
+      "desc": "Drops forming and falling from the top",
+      "palettes": [
+        "* Color 1",
+        "Ocean",
+        "Cyane",
+        "Breeze"
+      ]
+    },
+    "Tetrix": {
+      "family": "physics",
+      "desc": "Blocks falling and stacking like Tetris",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Pastel",
+        "Retro Clown"
+      ]
+    },
+    "Plasma": {
+      "family": "noise",
+      "desc": "Swirling plasma blobs of color",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Percent": {
+      "family": "other",
+      "desc": "Fills a set percentage of the strip",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Temperature",
+        "Party"
+      ]
+    },
+    "Heartbeat": {
+      "family": "breathe",
+      "desc": "Double pulse like a beating heart",
+      "palettes": [
+        "* Color 1",
+        "Red Flash",
+        "Magred",
+        "Lava"
+      ]
+    },
+    "Pacifica": {
+      "family": "water",
+      "desc": "Layered ocean waves in blues and greens",
+      "palettes": [
+        "Atlantica",
+        "Ocean",
+        "Cyane",
+        "Breeze"
+      ]
+    },
+    "Sunrise": {
+      "family": "water",
+      "desc": "Slow sunrise from dark to bright over minutes",
+      "palettes": [
+        "Default",
+        "Sunset",
+        "Sunset 2",
+        "Orangery"
+      ]
+    },
+    "Phased": {
+      "family": "noise",
+      "desc": "Interfering sine waves pulsing along",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Phased Noise": {
+      "family": "noise",
+      "desc": "Noisy interfering waves",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Twinkleup": {
+      "family": "sparkle",
+      "desc": "Twinkles that swell up and fade",
+      "palettes": [
+        "Party",
+        "Pastel",
+        "Jul",
+        "Fairy Reaf"
+      ]
+    },
+    "Noise Pal": {
+      "family": "noise",
+      "desc": "Noise pattern with shifting palettes",
+      "palettes": [
+        "Default",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Sine": {
+      "family": "noise",
+      "desc": "Smooth sine wave of color moving along",
+      "palettes": [
+        "Rainbow",
+        "Ocean",
+        "Sunset",
+        "Party"
+      ]
+    },
+    "Flow": {
+      "family": "rainbow",
+      "desc": "Palette colors flowing in from the centre",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Sunset"
+      ]
+    },
+    "Chunchun": {
+      "family": "chase",
+      "desc": "Small birds of light flocking along",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Ocean"
+      ]
+    },
+    "Dancing Shadows": {
+      "family": "other",
+      "desc": "Moving spotlights casting shifting shadows",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Sunset"
+      ]
+    },
+    "Washing Machine": {
+      "family": "physics",
+      "desc": "Colors sloshing back and forth",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Pastel"
+      ]
+    },
+    "Blends": {
+      "family": "rainbow",
+      "desc": "Palette colors blending and shifting",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "TV Simulator": {
+      "family": "other",
+      "desc": "Flickering light like a TV in another room",
+      "palettes": [
+        "Default",
+        "* Color 1",
+        "Cloud",
+        "Ocean"
+      ]
+    },
+    "Aurora": {
+      "family": "water",
+      "desc": "Northern-lights curtains drifting slowly",
+      "palettes": [
+        "Aurora",
+        "Aurora 2",
+        "Atlantica",
+        "Ocean"
+      ]
+    },
+    "Perlin Move": {
+      "family": "noise",
+      "desc": "Dots wandering on smooth noise paths",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Wavesins": {
+      "family": "noise",
+      "desc": "Layered sine waves with color variation",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Sunset"
+      ]
+    },
+    "Flow Stripe": {
+      "family": "rainbow",
+      "desc": "Rainbow stripes flowing and changing",
+      "palettes": []
+    },
+    "Black Hole": {
+      "family": "matrix",
+      "desc": "Orbiting dots swirling into a centre",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Icefire",
+        "Ocean"
+      ]
+    },
+    "Colored Bursts": {
+      "family": "matrix",
+      "desc": "Lines bursting out from a point",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Icefire",
+        "Lava"
+      ]
+    },
+    "DNA": {
+      "family": "matrix",
+      "desc": "Scrolling double-helix strands",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "DNA Spiral": {
+      "family": "matrix",
+      "desc": "Spiraling DNA strands",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Drift": {
+      "family": "matrix",
+      "desc": "Colors drifting in a rotating spiral",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Sunset"
+      ]
+    },
+    "Firenoise": {
+      "family": "matrix",
+      "desc": "Noise-based flames on a matrix",
+      "palettes": [
+        "Fire",
+        "Lava",
+        "Red Shift",
+        "Orangery"
+      ]
+    },
+    "Frizzles": {
+      "family": "matrix",
+      "desc": "Tangled frizzy lines tracing paths",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Game Of Life": {
+      "family": "matrix",
+      "desc": "Conway's Game of Life cells evolving",
+      "palettes": [
+        "* Colors Only",
+        "Rainbow",
+        "Party",
+        "Forest"
+      ]
+    },
+    "Hiphotic": {
+      "family": "matrix",
+      "desc": "Hypnotic warping color pattern",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Julia": {
+      "family": "matrix",
+      "desc": "Animated Julia set fractal",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Lissajous": {
+      "family": "matrix",
+      "desc": "Looping Lissajous curve tracing shapes",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Icefire",
+        "Ocean"
+      ]
+    },
+    "Matrix": {
+      "family": "matrix",
+      "desc": "Falling green code like The Matrix",
+      "palettes": []
+    },
+    "Metaballs": {
+      "family": "matrix",
+      "desc": "Soft blobs merging and splitting",
+      "palettes": [
+        "Lava",
+        "Party",
+        "Ocean",
+        "Rainbow"
+      ]
+    },
+    "Noise2D": {
+      "family": "matrix",
+      "desc": "Smooth 2D noise clouds",
+      "palettes": [
+        "Party",
+        "Ocean",
+        "Lava",
+        "Forest"
+      ]
+    },
+    "Plasma Ball": {
+      "family": "matrix",
+      "desc": "Electric plasma ball with arcs",
+      "palettes": [
+        "Icefire",
+        "Party",
+        "Rainbow",
+        "Cyane"
+      ]
+    },
+    "Polar Lights": {
+      "family": "matrix",
+      "desc": "Aurora curtains rippling on a matrix",
+      "palettes": []
+    },
+    "Pulser": {
+      "family": "matrix",
+      "desc": "Pulsing wave lines",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Sindots": {
+      "family": "matrix",
+      "desc": "Dots moving on sine paths",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Squared Swirl": {
+      "family": "matrix",
+      "desc": "Square swirling trails",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Sun Radiation": {
+      "family": "matrix",
+      "desc": "Glowing sun surface with heat shimmer",
+      "palettes": []
+    },
+    "Tartan": {
+      "family": "matrix",
+      "desc": "Moving tartan plaid pattern",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Jul",
+        "Ocean"
+      ]
+    },
+    "Spaceships": {
+      "family": "matrix",
+      "desc": "Ships flying with glowing trails",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Icefire",
+        "Ocean"
+      ]
+    },
+    "Crazy Bees": {
+      "family": "matrix",
+      "desc": "Bees darting to random flowers",
+      "palettes": []
+    },
+    "Ghost Rider": {
+      "family": "matrix",
+      "desc": "Ghostly figure leaving fading trails",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Icefire",
+        "Ocean"
+      ]
+    },
+    "Blobs": {
+      "family": "matrix",
+      "desc": "Colored blobs growing and wandering",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Pastel",
+        "Ocean"
+      ]
+    },
+    "Scrolling Text": {
+      "family": "matrix",
+      "desc": "Scrolls text or clock across a matrix",
+      "palettes": [
+        "* Color 1",
+        "Rainbow",
+        "Party",
+        "Icefire"
+      ]
+    },
+    "Drift Rose": {
+      "family": "matrix",
+      "desc": "Rotating rose pattern of light",
+      "palettes": []
+    },
+    "Rotozoomer": {
+      "family": "matrix",
+      "desc": "Rotating, zooming plasma texture",
+      "palettes": [
+        "Temperature",
+        "Rainbow",
+        "Party",
+        "Ocean"
+      ]
+    },
+    "Ripple Peak": {
+      "family": "audio",
+      "desc": "Ripples triggered by sound peaks",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Swirl": {
+      "family": "audio",
+      "desc": "Swirling dots that react to sound",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Waverly": {
+      "family": "audio",
+      "desc": "Wavy sound-level bars on a matrix",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Gravcenter": {
+      "family": "audio",
+      "desc": "Volume meter rising from the centre",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Gravcentric": {
+      "family": "audio",
+      "desc": "Centre-out volume meter with falling peak",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Gravimeter": {
+      "family": "audio",
+      "desc": "Volume bar with a falling peak dot",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Juggles": {
+      "family": "audio",
+      "desc": "Juggling dots that move with the volume",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Tiamat",
+        "Pastel"
+      ]
+    },
+    "Matripix": {
+      "family": "audio",
+      "desc": "Sound-colored pixels scrolling along",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Midnoise": {
+      "family": "audio",
+      "desc": "Noise band growing from centre with volume",
+      "palettes": [
+        "Party",
+        "Lava",
+        "Ocean",
+        "Rainbow"
+      ]
+    },
+    "Noisefire": {
+      "family": "audio",
+      "desc": "Fire that flares with the volume",
+      "palettes": []
+    },
+    "Noisemeter": {
+      "family": "audio",
+      "desc": "Noisy volume meter",
+      "palettes": [
+        "Party",
+        "Lava",
+        "Ocean",
+        "Rainbow"
+      ]
+    },
+    "Pixelwave": {
+      "family": "audio",
+      "desc": "Pulse waves from the centre on each sound",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Plasmoid": {
+      "family": "audio",
+      "desc": "Plasma waves pulsing with sound",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Puddlepeak": {
+      "family": "audio",
+      "desc": "Puddles of color splash on sound peaks",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Pastel"
+      ]
+    },
+    "Puddles": {
+      "family": "audio",
+      "desc": "Puddles of color sized by volume",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Pastel"
+      ]
+    },
+    "Pixels": {
+      "family": "audio",
+      "desc": "Random pixels lighting with the volume",
+      "palettes": [
+        "Party",
+        "Rainbow",
+        "Ocean",
+        "Pastel"
+      ]
+    },
+    "Blurz": {
+      "family": "audio",
+      "desc": "Blurred flashes colored by frequency",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "DJ Light": {
+      "family": "audio",
+      "desc": "Club-style light pulses from the centre",
+      "palettes": []
+    },
+    "Freqmap": {
+      "family": "audio",
+      "desc": "Dominant pitch mapped to a position",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Freqmatrix": {
+      "family": "audio",
+      "desc": "Scrolling colors based on pitch",
+      "palettes": []
+    },
+    "Freqpixels": {
+      "family": "audio",
+      "desc": "Random pixels colored by pitch",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "Freqwave": {
+      "family": "audio",
+      "desc": "Pitch-colored waves from the centre",
+      "palettes": []
+    },
+    "Gravfreq": {
+      "family": "audio",
+      "desc": "Volume meter colored by pitch",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Lava",
+        "Ocean"
+      ]
+    },
+    "Noisemove": {
+      "family": "audio",
+      "desc": "Dots moving on noise, driven by sound bands",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Rocktaves": {
+      "family": "audio",
+      "desc": "Color picked by musical note and octave",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Waterfall": {
+      "family": "audio",
+      "desc": "Pitch colors cascading down the strip",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Icefire"
+      ]
+    },
+    "GEQ": {
+      "family": "audio",
+      "desc": "Graphic equalizer bars on a matrix",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Icefire",
+        "Lava"
+      ]
+    },
+    "Funky Plank": {
+      "family": "audio",
+      "desc": "Scrolling spectrum bars on a matrix",
+      "palettes": []
+    },
+    "Akemi": {
+      "family": "audio",
+      "desc": "Dancing pixel-art character on a matrix",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Pastel",
+        "Tiamat"
+      ]
+    },
+    "Distortion Waves": {
+      "family": "matrix",
+      "desc": "Warped rainbow wave interference",
+      "palettes": []
+    },
+    "Soap": {
+      "family": "matrix",
+      "desc": "Swirling soap-film colors",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Pastel",
+        "Ocean"
+      ]
+    },
+    "Octopus": {
+      "family": "matrix",
+      "desc": "Tentacle spiral radiating from a centre",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    },
+    "Waving Cell": {
+      "family": "matrix",
+      "desc": "Undulating cellular wave pattern",
+      "palettes": [
+        "Rainbow",
+        "Party",
+        "Ocean",
+        "Lava"
+      ]
+    }
+  }
+}

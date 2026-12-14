@@ -9,7 +9,7 @@ namespace WledNative.Core.Api;
 /// <summary>HTTP client for the WLED JSON API (https://kno.wled.ge/interfaces/json-api/).</summary>
 public sealed class WledClient : IDisposable
 {
-    internal static readonly JsonSerializerOptions JsonOptions = new()
+    public static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = false,
         NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString,

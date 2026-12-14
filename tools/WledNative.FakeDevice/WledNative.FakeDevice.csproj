@@ -3,4 +3,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>WledNative.FakeDevice</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="wled-fxdata.txt" LogicalName="WledNative.FakeDevice.wled-fxdata.txt" />
+  </ItemGroup>
 </Project>

@@ -38,6 +38,8 @@ public sealed partial class SegmentViewModel : ObservableObject
     [ObservableProperty] public partial bool Freeze { get; set; }
     [ObservableProperty] public partial bool Is2D { get; set; }
     [ObservableProperty] public partial string Summary { get; set; } = "";
+    /// <summary>The segment's primary color, for the Pro timeline.</summary>
+    [ObservableProperty] public partial Avalonia.Media.IBrush? Swatch { get; set; }
 
     public void Update(Segment s, bool is2D)
     {
@@ -54,6 +56,7 @@ public sealed partial class SegmentViewModel : ObservableObject
             Reverse = s.Reverse; Mirror = s.Mirror;
             ReverseY = s.ReverseY; MirrorY = s.MirrorY; Transpose = s.Transpose;
             Is2D = is2D;
+            Swatch = s.Colors.Count > 0 ? Avalonia.Media.Brush.Parse(s.Colors[0].ToHex()) : null;
             var fx = _owner.EffectName(s.Effect);
             Summary = is2D
                 ? $"{s.DisplayName} · {Start}-{Stop} × {StartY}-{StopY} · {fx}"

@@ -15,14 +15,14 @@ namespace WledNative.FakeDevice;
 /// </summary>
 public sealed class FakeWledServer : IAsyncDisposable
 {
-    public static readonly string[] EffectNames =
+    private static readonly string[] BaseEffectNames =
     [
         "Solid", "Blink", "Breathe", "Wipe", "Wipe Random", "Random Colors", "Sweep", "Dynamic", "Colorloop", "Rainbow",
         "Scan", "Scan Dual", "Fade", "Theater", "Theater Rainbow", "Running", "Saw", "Twinkle", "Dissolve", "Dissolve Rnd",
         "RSVD", "Fire 2012", "Plasma", "Black Hole",
     ];
 
-    public static readonly string[] EffectData =
+    private static readonly string[] BaseEffectData =
     [
         "", "!,Duty cycle;!,!;!;01", "!;!,!;!;01", "!,!;!,!;!", "!;;!", "!,Fade time;;!;01", "!,!;!,!;!", "!,!,,,,Smooth;;!",
         "!,Saturation;;!", "!,Size;;!", "!,# of dots,,,,,Overlay;!,!,!;!", "!,# of dots,,,,,Overlay;!,!,!;!", "!;!,!;!;01",
@@ -30,7 +30,35 @@ public sealed class FakeWledServer : IAsyncDisposable
         "Repeat speed,Dissolve speed;,!;!", "", "!,Spark rate,,,,Boost;;!;1;sx=64,ix=160,m12=1", "Phase,!;!;!", "Fade rate,Outer Y freq.,Outer X freq.,Inner X freq.,Inner Y freq.,Solid;;;2",
     ];
 
-    public static readonly string[] PaletteNames = ["Default", "* Random Cycle", "* Color 1", "* Colors 1&2", "* Color Gradient", "* Colors Only", "Party", "Cloud", "Lava", "Ocean", "Forest", "Rainbow", "Rainbow Bands", "Sunset"];
+    /// <summary>
+    /// The first 24 effects keep fixed ids (tests rely on them); the rest of WLED 0.15's effects follow,
+    /// with their real metadata, so families, looks and device-aware filtering see a realistic catalog.
+    /// </summary>
+    public static readonly string[] EffectNames;
+    public static readonly string[] EffectData;
+
+    public static readonly string[] PaletteNames = ["Default", "* Random Cycle", "* Color 1", "* Colors 1&2", "* Color Gradient", "* Colors Only", "Party", "Cloud", "Lava", "Ocean", "Forest", "Rainbow", "Rainbow Bands", "Sunset", "Rivendell", "Breeze", "Red & Blue", "Yellowout", "Analogous", "Splash", "Pastel", "Sunset 2", "Beach", "Vintage", "Departure", "Landscape", "Beech", "Sherbet", "Hult", "Hult 64", "Drywet", "Jul", "Grintage", "Rewhi", "Tertiary", "Fire", "Icefire", "Cyane", "Light Pink", "Autumn", "Magenta", "Magred", "Yelmag", "Yelblu", "Orange & Teal", "Tiamat", "April Night", "Orangery", "C9", "Sakura", "Aurora", "Atlantica", "C9 2", "C9 New", "Temperature", "Aurora 2", "Retro Clown", "Candy", "Toxy Reaf", "Fairy Reaf", "Semi Blue", "Pink Candy", "Red Reaf", "Aqua Flash", "Yelblu Hot", "Lite Light", "Red Flash", "Blink Red", "Red Shift", "Red Tide", "Candy2"];
+
+    static FakeWledServer()
+    {
+        var names = BaseEffectNames.ToList();
+        var data = BaseEffectData.ToList();
+        using var s = typeof(FakeWledServer).Assembly.GetManifestResourceStream("WledNative.FakeDevice.wled-fxdata.txt");
+        if (s is not null)
+        {
+            using var r = new StreamReader(s);
+            while (r.ReadLine() is { } line)
+            {
+                var at = line.IndexOf('@');
+                var name = at < 0 ? line : line[..at];
+                if (name.Length == 0 || names.Contains(name)) continue;
+                names.Add(name);
+                data.Add(at < 0 ? "" : line[(at + 1)..]);
+            }
+        }
+        EffectNames = [.. names];
+        EffectData = [.. data];
+    }
 
     private readonly WebApplication _app;
     private readonly object _lock = new();
@@ -141,6 +169,30 @@ public sealed class FakeWledServer : IAsyncDisposable
                 ["5"] = new JsonArray("c1", "c1", "c1", "c1", "c2", "c2", "c2", "c2", "c3", "c3", "c3", "c3", "c1", "c1", "c1", "c1"),
                 ["11"] = new JsonArray(new JsonArray(0, 255, 0, 0), new JsonArray(85, 0, 255, 0), new JsonArray(170, 0, 0, 255), new JsonArray(255, 255, 0, 0)),
                 ["13"] = new JsonArray(new JsonArray(0, 120, 0, 0), new JsonArray(128, 255, 104, 0), new JsonArray(255, 255, 200, 80)),
+                ["6"] = new JsonArray(new JsonArray(0, 85, 0, 171), new JsonArray(64, 255, 64, 0), new JsonArray(128, 255, 0, 120), new JsonArray(255, 180, 0, 255)),
+                ["7"] = new JsonArray(new JsonArray(0, 0, 40, 180), new JsonArray(128, 200, 220, 255), new JsonArray(255, 0, 40, 180)),
+                ["8"] = new JsonArray(new JsonArray(0, 0, 0, 0), new JsonArray(80, 180, 0, 0), new JsonArray(160, 255, 80, 0), new JsonArray(255, 255, 255, 200)),
+                ["9"] = new JsonArray(new JsonArray(0, 0, 20, 80), new JsonArray(100, 0, 100, 200), new JsonArray(200, 0, 200, 220), new JsonArray(255, 0, 40, 120)),
+                ["10"] = new JsonArray(new JsonArray(0, 0, 60, 0), new JsonArray(128, 40, 160, 40), new JsonArray(255, 110, 200, 60)),
+                ["14"] = new JsonArray(new JsonArray(0, 20, 80, 40), new JsonArray(128, 90, 160, 110), new JsonArray(255, 40, 100, 60)),
+                ["15"] = new JsonArray(new JsonArray(0, 20, 120, 180), new JsonArray(128, 120, 220, 240), new JsonArray(255, 0, 80, 140)),
+                ["16"] = new JsonArray(new JsonArray(0, 255, 0, 0), new JsonArray(128, 40, 0, 120), new JsonArray(255, 0, 0, 255)),
+                ["20"] = new JsonArray(new JsonArray(0, 255, 190, 210), new JsonArray(85, 255, 235, 180), new JsonArray(170, 190, 240, 210), new JsonArray(255, 190, 210, 255)),
+                ["21"] = new JsonArray(new JsonArray(0, 120, 0, 60), new JsonArray(128, 255, 90, 0), new JsonArray(255, 255, 200, 0)),
+                ["22"] = new JsonArray(new JsonArray(0, 255, 220, 150), new JsonArray(128, 0, 180, 200), new JsonArray(255, 0, 90, 160)),
+                ["35"] = new JsonArray(new JsonArray(0, 0, 0, 0), new JsonArray(90, 200, 20, 0), new JsonArray(180, 255, 140, 0), new JsonArray(255, 255, 255, 120)),
+                ["36"] = new JsonArray(new JsonArray(0, 0, 0, 0), new JsonArray(64, 0, 40, 255), new JsonArray(128, 0, 200, 255), new JsonArray(192, 255, 60, 0), new JsonArray(255, 255, 220, 0)),
+                ["39"] = new JsonArray(new JsonArray(0, 90, 20, 0), new JsonArray(128, 200, 90, 0), new JsonArray(255, 140, 30, 0)),
+                ["40"] = new JsonArray(new JsonArray(0, 0, 0, 0), new JsonArray(128, 255, 0, 200), new JsonArray(255, 255, 255, 255)),
+                ["38"] = new JsonArray(new JsonArray(0, 255, 180, 200), new JsonArray(128, 240, 120, 200), new JsonArray(255, 255, 220, 230)),
+                ["44"] = new JsonArray(new JsonArray(0, 0, 150, 140), new JsonArray(128, 0, 150, 140), new JsonArray(129, 255, 100, 0), new JsonArray(255, 255, 100, 0)),
+                ["49"] = new JsonArray(new JsonArray(0, 200, 20, 60), new JsonArray(128, 255, 120, 160), new JsonArray(255, 255, 200, 220)),
+                ["50"] = new JsonArray(new JsonArray(0, 0, 20, 40), new JsonArray(80, 0, 220, 100), new JsonArray(160, 120, 0, 220), new JsonArray(255, 0, 40, 60)),
+                ["51"] = new JsonArray(new JsonArray(0, 0, 30, 100), new JsonArray(128, 0, 160, 160), new JsonArray(255, 40, 200, 80)),
+                ["54"] = new JsonArray(new JsonArray(0, 0, 40, 255), new JsonArray(128, 255, 255, 255), new JsonArray(255, 255, 60, 0)),
+                ["57"] = new JsonArray(new JsonArray(0, 255, 0, 120), new JsonArray(128, 255, 200, 0), new JsonArray(255, 120, 0, 255)),
+                ["43"] = new JsonArray(new JsonArray(0, 0, 0, 255), new JsonArray(128, 0, 200, 255), new JsonArray(255, 255, 255, 0)),
+                ["56"] = new JsonArray(new JsonArray(0, 230, 160, 0), new JsonArray(128, 255, 60, 120), new JsonArray(255, 90, 0, 200)),
             };
             return Results.Text(new JsonObject { ["m"] = 0, ["p"] = p }.ToJsonString(), "application/json");
         });

@@ -2,139 +2,204 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:WledNative.App.ViewModels"
         xmlns:views="using:WledNative.App.Views"
+        xmlns:ctl="using:WledNative.App.Controls"
+        xmlns:st="using:WledNative.Core.Storage"
         x:Class="WledNative.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/wled.ico"
         Title="WLED Native"
-        Width="1280" Height="820" MinWidth="900" MinHeight="600">
+        Width="1360" Height="880" MinWidth="980" MinHeight="620">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+H" Command="{Binding GoHomeCommand}" />
+  </Window.KeyBindings>
 
-  <Grid ColumnDefinitions="300,Auto,*">
+  <Panel>
+    <Grid ColumnDefinitions="252,*">
 
-    <!-- ============ Sidebar: devices + group control ============ -->
-    <DockPanel Grid.Column="0" Margin="10">
-
-      <StackPanel DockPanel.Dock="Top" Spacing="8">
-        <DockPanel>
-          <Image Source="/Assets/wled.png" Width="28" Height="28" Margin="0,0,8,0" DockPanel.Dock="Left" />
-          <Button DockPanel.Dock="Right" Classes="icon" Content="⟳" ToolTip.Tip="Scan network for WLED devices"
-                  Command="{Binding ScanCommand}" />
-          <TextBlock Text="Devices" Classes="h1" VerticalAlignment="Center" />
-        </DockPanel>
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Add" Margin="6,0,0,0" Command="{Binding AddDeviceCommand}" />
-          <TextBox Text="{Binding NewDeviceHost}" PlaceholderText="IP or hostname (e.g. 192.168.1.50)">
-            <TextBox.KeyBindings>
-              <KeyBinding Gesture="Enter" Command="{Binding AddDeviceCommand}" />
-            </TextBox.KeyBindings>
-          </TextBox>
-        </DockPanel>
-        <DockPanel>
-          <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="40" Margin="0,0,6,0"
-                       IsVisible="{Binding IsScanning}" />
-          <TextBlock Text="{Binding ScanStatus}" Classes="muted" TextTrimming="CharacterEllipsis" />
-        </DockPanel>
-      </StackPanel>
-
-      <!-- Group control for checked devices -->
-      <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0">
-        <StackPanel Spacing="6">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-              <Button Classes="icon" Content="All" Command="{Binding CheckAllCommand}" />
-              <Button Classes="icon" Content="None" Command="{Binding CheckNoneCommand}" />
+      <!-- ============ Sidebar ============ -->
+      <Border Grid.Column="0" Classes="rail" BorderThickness="0,0,1,0">
+        <DockPanel Margin="12,12,12,10">
+          <StackPanel DockPanel.Dock="Top" Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Image Source="/Assets/wled.png" Width="26" Height="26" />
+              <TextBlock Text="WLED Native" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
-              <Run Text="Group control" />
-              <Run Text="{Binding CheckedCount, StringFormat='({0})'}" />
-            </TextBlock>
-          </DockPanel>
-          <StackPanel IsEnabled="{Binding HasChecked}" Spacing="6">
-            <Grid ColumnDefinitions="*,6,*">
-              <Button Grid.Column="0" HorizontalAlignment="Stretch" Content="All on" Command="{Binding GroupOnCommand}" />
-              <Button Grid.Column="2" HorizontalAlignment="Stretch" Content="All off" Command="{Binding GroupOffCommand}" />
-            </Grid>
+            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenPaletteCommand}"
+                    Background="{DynamicResource AppRaisedBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="8">
+              <DockPanel>
+                <Border DockPanel.Dock="Right" CornerRadius="4" Padding="5,1" BorderThickness="1" BorderBrush="{DynamicResource AppBorderBrush}">
+                  <TextBlock Text="Ctrl K" FontSize="11" Foreground="{DynamicResource AppMutedBrush}" />
+                </Border>
+                <TextBlock Text="Search…" Foreground="{DynamicResource AppMutedBrush}" />
+              </DockPanel>
+            </Button>
+            <ToggleButton Classes="nav" IsChecked="{Binding ShowHome, Mode=OneWay}" Command="{Binding GoHomeCommand}">
+              <TextBlock Text="⌂  Home" />
+            </ToggleButton>
             <DockPanel>
-              <TextBlock Text="☀" VerticalAlignment="Center" Margin="0,0,6,0" />
-              <Slider Minimum="1" Maximum="255" Value="{Binding GroupBrightness}" />
+              <Button DockPanel.Dock="Right" Classes="ghost" Content="⟳" ToolTip.Tip="Scan network for WLED devices" Command="{Binding ScanCommand}" />
+              <TextBlock Classes="eyebrow" Text="LIGHTS" VerticalAlignment="Center" />
             </DockPanel>
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Content="Apply" Margin="6,0,0,0" Command="{Binding ApplyGroupPresetCommand}" />
-              <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Preset by name…"
-                        ItemsSource="{Binding GroupPresetNames}" SelectedItem="{Binding SelectedGroupPreset}" />
-            </DockPanel>
-            <Button HorizontalAlignment="Stretch" Content="Copy selected device's look to group"
-                    Command="{Binding CopyLookToCheckedCommand}" />
           </StackPanel>
-          <Separator Margin="0,4" />
-          <DockPanel>
-            <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,8,0" />
-            <ComboBox ItemsSource="{x:Static vm:MainViewModel.Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" />
-          </DockPanel>
-          <CheckBox Content="Live LED preview" IsChecked="{Binding LivePreview}" />
-          <CheckBox Content="Auto-discover devices (mDNS)" IsChecked="{Binding AutoDiscover}" />
-          <Separator Margin="0,4" />
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="icon" Content="Check" Margin="6,0,0,0" ToolTip.Tip="Check for updates"
-                    IsVisible="{Binding Updates.CanCheck}" Command="{Binding Updates.CheckNowCommand}" />
-            <TextBlock Text="{Binding Updates.StatusText}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
-          </DockPanel>
-        </StackPanel>
+
+          <!-- Footer: add device + preferences -->
+          <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+            <DockPanel>
+              <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="30" Margin="0,0,6,0" IsVisible="{Binding IsScanning}" />
+              <TextBlock Text="{Binding ScanStatus}" Classes="muted" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Add" Margin="6,0,0,0" Command="{Binding AddDeviceCommand}" />
+              <TextBox Text="{Binding NewDeviceHost}" PlaceholderText="Add by IP or hostname">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding AddDeviceCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+            </DockPanel>
+            <Separator />
+            <Grid ColumnDefinitions="Auto,8,*" RowDefinitions="Auto,6,Auto" Classes="labeled">
+              <TextBlock Grid.Row="0" Text="Mode" />
+              <ComboBox Grid.Row="0" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:MainViewModel.ModeChoices}" SelectedItem="{Binding Mode}"
+                        ToolTip.Tip="Beginner: looks only · Intermediate: colors, effects, presets · Pro: everything" />
+              <TextBlock Grid.Row="2" Text="Theme" />
+              <ComboBox Grid.Row="2" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:MainViewModel.Themes}" SelectedItem="{Binding Theme}" />
+            </Grid>
+            <CheckBox Content="Live LED preview" IsChecked="{Binding LivePreview}" IsVisible="{Binding !IsBeginner}" />
+            <CheckBox Content="Find lights automatically" IsChecked="{Binding AutoDiscover}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="ghost" Content="Check" ToolTip.Tip="Check for updates"
+                      IsVisible="{Binding Updates.CanCheck}" Command="{Binding Updates.CheckNowCommand}" />
+              <TextBlock Text="{Binding Updates.StatusText}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Devices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DeviceViewModel">
+                  <ToggleButton Classes="nav" Padding="8,6" IsChecked="{Binding IsCurrent, Mode=OneWay}"
+                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenDeviceCommand}" CommandParameter="{Binding}">
+                    <ToggleButton.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Open web UI" Command="{Binding OpenWebUiCommand}" CommandParameter="" />
+                        <MenuItem Header="Remove light"
+                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveDeviceCommand}" CommandParameter="{Binding}" />
+                      </ContextMenu>
+                    </ToggleButton.ContextMenu>
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                      <Ellipse Grid.Column="0" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                               Fill="{Binding Status, Converter={StaticResource StatusToBrush}}" ToolTip.Tip="{Binding StatusText}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <ToggleSwitch Grid.Column="2" Grid.RowSpan="2" IsChecked="{Binding On}" IsEnabled="{Binding IsOnline}" Classes="compact" />
+                      <ctl:StripSwatch Grid.Row="1" Grid.Column="1" Height="5" LedSize="4" Margin="0,4,8,0" Fill="{Binding CurrentBrush}"
+                                       Opacity="{Binding On, Converter={x:Static vm:Ui.OnOpacity}}" />
+                    </Grid>
+                  </ToggleButton>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
       </Border>
 
-      <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Margin="0,8,0,0">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:DeviceViewModel">
-            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,2">
-              <Grid.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="Open web UI" Command="{Binding OpenWebUiCommand}" CommandParameter="" />
-                  <MenuItem Header="Remove device"
-                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveDeviceCommand}"
-                            CommandParameter="{Binding}" />
-                </ContextMenu>
-              </Grid.ContextMenu>
-              <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" MinWidth="0" Margin="0,0,4,0"
-                        ToolTip.Tip="Include in group control" />
-              <Ellipse Grid.Column="1" Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center"
-                       Fill="{Binding Status, Converter={StaticResource StatusToBrush}}"
-                       ToolTip.Tip="{Binding StatusText}" />
-              <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Host}" Classes="muted" />
-              </StackPanel>
-              <ToggleSwitch Grid.Column="3" IsChecked="{Binding On}" IsEnabled="{Binding IsOnline}"
-                            Classes="compact" />
-            </Grid>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-    </DockPanel>
-
-    <GridSplitter Grid.Column="1" Width="1" Background="{DynamicResource CardStrokeColorDefaultBrush}" ResizeDirection="Columns" />
-
-    <!-- ============ Main content ============ -->
-    <DockPanel Grid.Column="2">
-    <Border DockPanel.Dock="Top" Classes="card" Margin="14,10,14,0" Padding="12,8" Background="#332E86DE"
-            IsVisible="{Binding Updates.ShowBanner}">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-          <Button Content="Restart now" Classes="accent" IsVisible="{Binding Updates.IsReady}" Command="{Binding Updates.RestartNowCommand}" />
-          <Button Content="Later" Command="{Binding Updates.DismissCommand}" />
-        </StackPanel>
-        <TextBlock Text="{Binding Updates.StatusText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+      <!-- ============ Content ============ -->
+      <DockPanel Grid.Column="1">
+        <Border DockPanel.Dock="Top" Classes="card" Margin="18,10,18,0" Padding="12,8" Background="{DynamicResource AppAccentSoftBrush}"
+                IsVisible="{Binding Updates.ShowBanner}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+              <Button Content="Restart now" Classes="accent" IsVisible="{Binding Updates.IsReady}" Command="{Binding Updates.RestartNowCommand}" />
+              <Button Content="Later" Command="{Binding Updates.DismissCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Updates.StatusText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+          </DockPanel>
+        </Border>
+        <Panel>
+          <views:HomeView IsVisible="{Binding ShowHome}" />
+          <DockPanel IsVisible="{Binding ShowDevice}">
+            <Button DockPanel.Dock="Top" Classes="link" Content="‹ Home" Margin="16,8,0,-6" HorizontalAlignment="Left"
+                    Command="{Binding GoHomeCommand}" IsVisible="{Binding !IsPro}" />
+            <views:DeviceView DataContext="{Binding SelectedDevice}" />
+          </DockPanel>
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420"
+                      IsVisible="{Binding !HasDevices}">
+            <Image Source="/Assets/wled.png" Width="96" Height="96" />
+            <TextBlock Text="No WLED lights yet" Classes="h1" HorizontalAlignment="Center" />
+            <TextBlock TextWrapping="Wrap" TextAlignment="Center" Classes="muted"
+                       Text="Lights on your network are found automatically. You can also add one by IP address or hostname in the sidebar." />
+            <Button HorizontalAlignment="Center" Content="Scan network" Command="{Binding ScanCommand}" />
+          </StackPanel>
+        </Panel>
       </DockPanel>
-    </Border>
-    <Panel>
-      <views:DeviceView DataContext="{Binding SelectedDevice}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedDevice, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420"
-                  IsVisible="{Binding !HasDevices}">
-        <Image Source="/Assets/wled.png" Width="96" Height="96" />
-        <TextBlock Text="No WLED devices yet" Classes="h1" HorizontalAlignment="Center" />
-        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Classes="muted"
-                   Text="Devices on your network are discovered automatically. You can also add one by IP address or hostname in the sidebar." />
-        <Button HorizontalAlignment="Center" Content="Scan network" Command="{Binding ScanCommand}" />
-      </StackPanel>
+    </Grid>
+
+    <!-- ============ First run: pick a mode ============ -->
+    <Panel IsVisible="{Binding ShowModePicker}" Background="#B0000000">
+      <Border Classes="card" Width="820" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="How much do you want to see?" Classes="h1" />
+            <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                       Text="You can change this any time from the sidebar. Nothing is ever removed — just tucked away." />
+          </StackPanel>
+          <UniformGrid Columns="3">
+            <Button Classes="tile" Margin="0,0,10,0" Padding="16" Command="{Binding ChooseModeCommand}" CommandParameter="{x:Static st:UiMode.Beginner}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Beginner" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13" Text="Pick a mood like Cozy or Party and the lights do the rest. Rooms, scenes and on/off." />
+              </StackPanel>
+            </Button>
+            <Button Classes="tile" Margin="5,0" Padding="16" Command="{Binding ChooseModeCommand}" CommandParameter="{x:Static st:UiMode.Intermediate}" BorderBrush="{DynamicResource AppAccentBrush}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Intermediate" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13" Text="Looks plus colors, effects grouped into families, palettes that suit them, presets and timers." />
+                <Border HorizontalAlignment="Left" CornerRadius="8" Padding="7,2" Background="{DynamicResource AppAccentBrush}">
+                  <TextBlock Text="Recommended" FontSize="11" Foreground="{DynamicResource AppOnAccentBrush}" FontWeight="SemiBold" />
+                </Border>
+              </StackPanel>
+            </Button>
+            <Button Classes="tile" Margin="10,0,0,0" Padding="16" Command="{Binding ChooseModeCommand}" CommandParameter="{x:Static st:UiMode.Pro}">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Pro" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock TextWrapping="Wrap" Classes="muted" FontSize="13" Text="Everything: segment layout, every effect setting, 2D and sound options, device info and maintenance." />
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+        </StackPanel>
+      </Border>
     </Panel>
-    </DockPanel>
-  </Grid>
+
+    <!-- ============ Ctrl+K command palette ============ -->
+    <Panel IsVisible="{Binding ShowCommandPalette}" Background="#80000000" PointerPressed="OnPaletteBackdrop">
+      <Border Classes="card" Width="640" MaxHeight="520" Padding="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,90,0,0"
+              PointerPressed="OnPaletteCardPressed">
+        <DockPanel>
+          <TextBox x:Name="PaletteBox" DockPanel.Dock="Top" Text="{Binding CommandQuery}" Margin="10" FontSize="15"
+                   PlaceholderText="Type a light, look, effect, palette, preset or scene…">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Escape" Command="{Binding ClosePaletteCommand}" />
+              <KeyBinding Gesture="Enter" Command="{Binding RunCommandCommand}" />
+              <KeyBinding Gesture="Down" Command="{Binding MoveCommandSelectionCommand}" CommandParameter="1" />
+              <KeyBinding Gesture="Up" Command="{Binding MoveCommandSelectionCommand}" CommandParameter="-1" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <TextBlock DockPanel.Dock="Bottom" Classes="muted" Margin="12,6,12,10" Text="↑↓ to move · Enter to run · Esc to close · looks, effects and presets apply to the open light" />
+          <ListBox ItemsSource="{Binding CommandResults}" SelectedItem="{Binding SelectedCommand}" DoubleTapped="OnCommandDoubleTapped" Margin="6,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CommandItem">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Classes="muted" VerticalAlignment="Center" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Hint}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Panel>
+  </Panel>
 </Window>

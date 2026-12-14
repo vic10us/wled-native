@@ -48,97 +48,225 @@ public class UiTests
 #pragma warning restore CS0618
     }
 
-    private static (MainViewModel vm, string dir) NewVm(params string[] hosts)
+    private static (MainViewModel vm, string dir) NewVm(UiMode? mode, params (string host, string? room)[] hosts)
     {
         var dir = Path.Combine(Path.GetTempPath(), "wledtest-" + Guid.NewGuid().ToString("N"));
         var store = new AppSettingsStore(dir);
         store.Save(new AppSettings
         {
             AutoDiscover = false,
-            Devices = hosts.Select(h => new SavedDevice { Host = h }).ToList(),
+            Mode = mode,
+            Devices = hosts.Select(h => new SavedDevice { Host = h.host, Room = h.room }).ToList(),
         });
         return (new MainViewModel(store), dir);
     }
 
-    [AvaloniaFact]
-    public async Task MainWindow_ControlsFakeDevices_AndRendersAllTabs()
+    private static TabControl Tabs(Window w) => w.GetVisualDescendants().OfType<TabControl>().First(t => t.IsEffectivelyVisible);
+
+    private static async Task SelectTab(Window w, string header)
     {
-        await using var a = await FakeWledServer.StartAsync(name: "Living Room", leds: 60);
-        await using var b = await FakeWledServer.StartAsync(name: "Desk Strip", leds: 30);
-        var (vm, _) = NewVm(a.Host, b.Host);
-        var window = new MainWindow { DataContext = vm, Width = 1280, Height = 820 };
+        var tabs = Tabs(w);
+        tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(t => (string?)t.Header == header);
+        await Pump(() => true);
+        await Task.Delay(120);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static int Fx(FakeWledServer d) => d.Snapshot()["seg"]![0]!["fx"]!.GetValue<int>();
+
+    [AvaloniaFact]
+    public async Task Redesign_ModesHomeLooksPickerAndPalette()
+    {
+        await using var a = await FakeWledServer.StartAsync(name: "TV backlight", leds: 60);
+        await using var b = await FakeWledServer.StartAsync(name: "Desk strip", leds: 30);
+        var (vm, _) = NewVm(null, (a.Host, "Living room"), (b.Host, "Office"));
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 880 };
         window.Show();
         vm.Start();
-        Assert.Equal(2, vm.Devices.Count);
+        vm.Theme = "Dark";
 
-        await Pump(() => vm.Devices.All(d => d.IsOnline && d.HasState && d.Presets.Count == 2 && d.Effects.Count > 0), 10000,
-            () => string.Join(" | ", vm.Devices.Select(d => $"{d.Host} {d.Status} state={d.HasState} presets={d.Presets.Count} fx={d.Effects.Count} err={d.Device.LastError}")));
-        await Pump(() => vm.SelectedDevice?.LiveFrame is not null, 10000, () => $"sel={vm.SelectedDevice?.Host} status={vm.SelectedDevice?.Status} live={vm.LivePreview} err={vm.SelectedDevice?.Device.LastError}");
-        var dev = vm.SelectedDevice!;
-        // Connecting must never change the device: no state commands other than the live-view request.
+        // ---- First run asks for a mode; nothing is sent to the lights while connecting ----
+        Assert.True(vm.ShowModePicker);
+        await Pump(() => vm.Devices.All(d => d.IsOnline && d.HasState && d.Presets.Count == 2 && d.Effects.Count > 100 && d.Looks.Count > 0), 15000,
+            () => string.Join(" | ", vm.Devices.Select(d => $"{d.Host} {d.Status} state={d.HasState} presets={d.Presets.Count} fx={d.Effects.Count} looks={d.Looks.Count} err={d.Device.LastError}")));
         Assert.Empty(a.ReceivedCommands.Concat(b.ReceivedCommands));
-        Assert.Equal(128, dev.Brightness);
-        Assert.Equal("Living Room", dev.Name);
-        Assert.Equal("Desk Strip", vm.Devices[1].Name);
-        Assert.True(dev.HasWhite);
-        Assert.Contains(dev.EffectParams, p => p.IsVisible);
-        Shot(window, "01-lights");
+        Shot(window, "00-mode-picker");
+        vm.ChooseModeCommand.Execute(UiMode.Intermediate);
+        Assert.False(vm.ShowModePicker);
 
-        // Brightness slider -> device
-        dev.Brightness = 77;
-        await Pump(() => a.Snapshot()["bri"]!.GetValue<int>() == 77);
+        // ---- Home: rooms, cards ----
+        Assert.True(vm.ShowHome);
+        Assert.Equal(["All", "Living room", "Office"], vm.RoomTabs.Select(t => t.Id));
+        Assert.Equal(2, vm.HomeDevices.Count);
+        vm.PickRoomCommand.Execute(vm.RoomTabs[2]);
+        Assert.Equal("Desk strip", Assert.Single(vm.HomeDevices).Name);
+        vm.PickRoomCommand.Execute(vm.RoomTabs[0]);
+        Shot(window, "01-home");
 
-        // Pick an effect -> labels follow metadata, device gets fx id
-        dev.SelectedEffect = dev.Effects.First(e => e.Name == "Fire 2012");
-        await Pump(() => a.Snapshot()["seg"]![0]!["fx"]!.GetValue<int>() == 21);
-        Assert.Equal("Spark rate", dev.EffectParams[1].Label);
-        Assert.False(dev.EffectParams[2].IsVisible);
-        Assert.Equal("Boost", dev.EffectOptions[0].Label);
-
-        // Color editor -> slot 1 of selected segments
-        dev.EditorColor = Avalonia.Media.Color.FromRgb(10, 20, 250);
-        await Pump(() => a.Snapshot()["seg"]![0]!["col"]![0]![2]!.GetValue<int>() == 250);
-
-        // Palette
-        dev.SelectedPalette = dev.Palettes.First(p => p.Name == "Sunset");
-        await Pump(() => a.Snapshot()["seg"]![0]!["pal"]!.GetValue<int>() == 13);
-        Shot(window, "02-lights-fire");
-
-        // Presets: apply
-        await dev.ApplyPresetCommand.ExecuteAsync(dev.Presets.First(p => p.Name == "Rainbow"));
-        await Pump(() => a.Snapshot()["ps"]!.GetValue<int>() == 2);
-
-        // Multi-device group control
+        // ---- Group bar: tick both, apply a look to both ----
         foreach (var d in vm.Devices) d.IsChecked = true;
         await vm.GroupOffCommand.ExecuteAsync(null);
         await Pump(() => !a.Snapshot()["on"]!.GetValue<bool>() && !b.Snapshot()["on"]!.GetValue<bool>());
         await vm.GroupOnCommand.ExecuteAsync(null);
         await Pump(() => a.Snapshot()["on"]!.GetValue<bool>() && b.Snapshot()["on"]!.GetValue<bool>());
-        await vm.CopyLookToCheckedCommand.ExecuteAsync(null);
-        await Pump(() => b.Snapshot()["seg"]![0]!["fx"]!.GetValue<int>() == a.Snapshot()["seg"]![0]!["fx"]!.GetValue<int>());
+        var groupLook = vm.GroupLooks.First(l => l.Effect == "Fire 2012" || l.Effect == "Pacifica" || l.Effect == "Twinklefox");
+        vm.SelectedGroupLook = groupLook;
+        await Pump(() => Fx(a) != 0 && Fx(b) == Fx(a));
+        Shot(window, "02-home-group-bar");
+        vm.CheckNoneCommand.Execute(null);
 
-        // Visit every tab for screenshots (also proves the templates/bindings load)
-        var tabs = window.GetVisualDescendants().OfType<TabControl>().First();
-        var names = new[] { "01-lights", "03-segments", "04-presets", "05-timer-sync", "06-info" };
-        for (var i = 1; i < tabs.ItemCount; i++)
+        // ---- Device page opens on Looks; moods filter; hover previews then restores ----
+        var dev = vm.Devices[0];
+        vm.OpenDeviceCommand.Execute(dev);
+        Assert.True(vm.ShowDevice);
+        Assert.True(dev.IsCurrent);
+        dev.UndoCommand.Execute(null); // back from the group look to the start state
+        await Pump(() => Fx(a) == 0);
+        Assert.Contains(dev.Moods, m => m.Id == "Cozy" && m.Count > 0);
+        Assert.DoesNotContain(dev.Looks, l => l.Look.Effect is "Metaballs" or "Gravcenter"); // 2D / audio hidden on a strip without a mic
+        Assert.False(string.IsNullOrEmpty(dev.LooksNote));
+        dev.PickMoodCommand.Execute(dev.Moods.First(m => m.Id == "Cozy"));
+        Assert.All(dev.Looks, l => Assert.Equal("Cozy", l.Mood));
+        var cozy = dev.Looks.First(l => l.Look.Effect != "Solid");
+        var cozyFx = dev.Device.Effects.First(e => e.Name == cozy.Look.Effect).Id;
+        dev.PreviewLook(cozy);
+        await Pump(() => Fx(a) == cozyFx);
+        Assert.Equal($"Trying “{cozy.Name}”", dev.NowShowing);
+        Shot(window, "03-looks-trying");
+        dev.EndPreview(cozy);
+        await Pump(() => Fx(a) == 0);
+
+        // Click keeps it, Undo goes back
+        dev.ApplyLookCommand.Execute(cozy);
+        await Pump(() => Fx(a) == cozyFx);
+        Assert.True(dev.CanUndo);
+        Assert.True(cozy.IsActive);
+        dev.ToggleFavoriteLookCommand.Execute(cozy);
+        Assert.True(vm.Prefs.IsFavoriteLook(cozy.Name));
+        Shot(window, "04-looks-applied");
+        dev.UndoCommand.Execute(null);
+        await Pump(() => Fx(a) == 0);
+
+        // ---- Smart picker ----
+        await SelectTab(window, "Effects");
+        Assert.True(dev.OnlySupported);
+        Assert.DoesNotContain(dev.AllEffects, e => !e.Supported);
+        Assert.Contains(dev.Families, f => f.Id == "fire" && f.Count > 0);
+        Assert.DoesNotContain(dev.Families, f => f.Id == "matrix" && f.Count > 0);
+        dev.PickFamilyCommand.Execute(dev.Families.First(f => f.Id == "fire"));
+        Assert.All(dev.Effects, e => Assert.Equal("fire", e.Family));
+        dev.PickEffectCommand.Execute(dev.Effects.First(e => e.Name == "Fire 2012"));
+        await Pump(() => Fx(a) == 21);
+        Assert.Equal("Spark rate", dev.EffectParams[1].Label);
+        Assert.False(dev.EffectOptions[0].IsVisible); // "Boost" option is Pro-only
+        Assert.True(dev.ShowPalette);
+        Assert.NotEmpty(dev.SuggestedPalettes);
+        Assert.Contains(dev.PaletteGroups, g => g.Name == WledNative.Core.Catalog.PaletteGroups.Warm && g.Palettes.Any(p => p.Name == "Lava"));
+        Assert.Contains(dev.PaletteGroups, g => g.Name == WledNative.Core.Catalog.PaletteGroups.Cool && g.Palettes.Any(p => p.Name == "Ocean"));
+        dev.PickPaletteCommand.Execute(dev.AllPalettes.First(p => p.Name == "Sunset"));
+        await Pump(() => a.Snapshot()["seg"]![0]!["pal"]!.GetValue<int>() == 13);
+        Shot(window, "05-picker-fire");
+        // Search spans families
+        dev.EffectFilter = "ocean";
+        Assert.Contains(dev.Effects, e => e.Name == "Pacifica");
+        dev.EffectFilter = "";
+        // Effects that ignore palettes hide the palette list
+        dev.PickFamilyCommand.Execute(dev.Families.First(f => f.Id == "solid"));
+        dev.PickEffectCommand.Execute(dev.Effects.First(e => e.Name == "Solid"));
+        await Pump(() => Fx(a) == 0);
+        Assert.False(dev.ShowPalette);
+        Shot(window, "06-picker-solid");
+        // Hide an effect, then bring it back
+        var hideMe = dev.AllEffects.First(e => e.Name == "Blink");
+        dev.HideEffectCommand.Execute(hideMe);
+        await Pump(() => dev.AllEffects.All(e => e.Name != "Blink"));
+        dev.UnhideAllCommand.Execute(null);
+        await Pump(() => dev.AllEffects.Any(e => e.Name == "Blink"));
+
+        // Recent rail has the history
+        Assert.True(dev.History.Count >= 2);
+
+        // ---- Classic controls still work ----
+        dev.Brightness = 77;
+        await Pump(() => a.Snapshot()["bri"]!.GetValue<int>() == 77);
+        dev.EditorColor = Avalonia.Media.Color.FromRgb(10, 20, 250);
+        await Pump(() => a.Snapshot()["seg"]![0]!["col"]![0]![2]!.GetValue<int>() == 250);
+        await dev.ApplyPresetCommand.ExecuteAsync(dev.Presets.First(p => p.Name == "Rainbow"));
+        await Pump(() => a.Snapshot()["ps"]!.GetValue<int>() == 2);
+
+        foreach (var (tab, file) in new[] { ("Color", "07-color"), ("Presets", "08-presets"), ("Segments", "09-segments"), ("Timer & Sync", "10-timer-sync") })
         {
-            tabs.SelectedIndex = i;
-            await Pump(() => true);
-            await Task.Delay(100);
-            if (i == 2) { dev.NewPlaylistCommand.Execute(null); Dispatcher.UIThread.RunJobs(); }
-            Shot(window, names[i]);
+            await SelectTab(window, tab);
+            if (tab == "Presets") { dev.NewPlaylistCommand.Execute(null); Dispatcher.UIThread.RunJobs(); }
+            Shot(window, file);
         }
 
-        // Segment add
+        // ---- Ctrl+K ----
+        vm.OpenPaletteCommand.Execute(null);
+        vm.CommandQuery = "fire 2";
+        Assert.Equal("Fire 2012", vm.CommandResults.First().Label);
+        Shot(window, "11-command-palette");
+        await vm.RunCommandCommand.ExecuteAsync(null);
+        Assert.False(vm.ShowCommandPalette);
+        await Pump(() => Fx(a) == 21);
+        vm.CommandQuery = "desk";
+        Assert.Contains(vm.CommandResults, c => c.Group == "Light" && c.Label == "Desk strip");
+
+        // ---- Scenes ----
+        vm.GoHomeCommand.Execute(null);
+        vm.NewSceneName = "Movie night";
+        vm.SaveSceneCommand.Execute(null);
+        var scene = Assert.Single(vm.Scenes);
+        dev.SelectedEffect = dev.AllEffects.First(e => e.Name == "Solid");
+        await Pump(() => Fx(a) == 0);
+        await vm.ApplySceneCommand.ExecuteAsync(scene);
+        await Pump(() => Fx(a) == 21);
+        Shot(window, "12-home-scene");
+
+        // ---- Pro: straight to device, timeline, every option ----
+        vm.ChooseModeCommand.Execute(UiMode.Pro);
+        vm.OpenDeviceCommand.Execute(dev);
+        await Pump(() => true);
+        Assert.True(dev.IsPro);
+        dev.SelectedEffect = dev.AllEffects.First(e => e.Name == "Fire 2012");
+        Assert.True(dev.EffectOptions[0].IsVisible);
         dev.AddSegmentCommand.Execute(null);
         await Pump(() => dev.Segments.Count == 2);
+        await SelectTab(window, "Effects");
+        Shot(window, "13-pro-effects");
+        await SelectTab(window, "Info");
+        Shot(window, "14-pro-info");
 
-        // Second device selected
-        vm.SelectedDevice = vm.Devices[1];
-        tabs.SelectedIndex = 0;
-        await Pump(() => vm.Devices[1].LiveFrame is not null);
-        Shot(window, "07-second-device");
+        // ---- Beginner: looks only, with a way to more ----
+        vm.ChooseModeCommand.Execute(UiMode.Beginner);
+        vm.OpenDeviceCommand.Execute(vm.Devices[1]);
+        await Pump(() => vm.Devices[1].IsBeginner);
+        Shot(window, "15-beginner-device");
+        vm.Devices[1].ToggleMoreControlsCommand.Execute(null);
+        Assert.True(vm.Devices[1].IsAdvanced);
+        Assert.Equal(UiMode.Beginner, vm.Mode);
 
+        vm.Theme = "Default";
+        vm.Shutdown();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task LightTheme_Renders()
+    {
+        await using var a = await FakeWledServer.StartAsync(name: "Kitchen", leds: 40);
+        var (vm, _) = NewVm(UiMode.Intermediate, (a.Host, "Kitchen"));
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 880 };
+        window.Show();
+        vm.Start();
+        vm.Theme = "Light";
+        await Pump(() => vm.Devices[0].HasState && vm.Devices[0].Looks.Count > 0, 15000);
+        Shot(window, "16-light-home");
+        vm.OpenDeviceCommand.Execute(vm.Devices[0]);
+        await Pump(() => true);
+        await SelectTab(window, "Effects");
+        Shot(window, "17-light-effects");
+        vm.Theme = "Default";
         vm.Shutdown();
         window.Close();
     }
@@ -146,7 +274,7 @@ public class UiTests
     [AvaloniaFact]
     public async Task EmptyState_AndOfflineDevice_Render()
     {
-        var (vm, _) = NewVm();
+        var (vm, _) = NewVm(UiMode.Intermediate);
         var window = new MainWindow { DataContext = vm, Width = 1100, Height = 700 };
         window.Show();
         vm.Start();

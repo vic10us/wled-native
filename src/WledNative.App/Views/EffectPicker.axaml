@@ -1,0 +1,203 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WledNative.App.ViewModels"
+             xmlns:ctl="using:WledNative.App.Controls"
+             x:Class="WledNative.App.Views.EffectPicker"
+             x:DataType="vm:DeviceViewModel">
+  <Grid ColumnDefinitions="190,12,*,12,270">
+
+    <!-- ===== Families ===== -->
+    <DockPanel Grid.Column="0">
+      <Border DockPanel.Dock="Bottom" Classes="card" Padding="10" Margin="0,8,0,0">
+        <StackPanel Spacing="4">
+          <CheckBox Content="Only what works here" FontWeight="SemiBold" IsChecked="{Binding OnlySupported}" />
+          <TextBlock Text="{Binding PickerNote}" Classes="muted" TextWrapping="Wrap" />
+          <Button Classes="link" Content="Show hidden effects" Command="{Binding UnhideAllCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Families}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChipViewModel">
+              <ToggleButton Classes="nav" IsChecked="{Binding IsSelected, Mode=OneWay}" IsEnabled="{Binding IsEnabled}"
+                            Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).PickFamilyCommand}" CommandParameter="{Binding}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Classes="muted" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </ToggleButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- ===== Effects in family ===== -->
+    <DockPanel Grid.Column="2">
+      <TextBox DockPanel.Dock="Top" Text="{Binding EffectFilter}" PlaceholderText="Search all effects (name or description)…" Margin="0,0,0,8" />
+      <TextBlock DockPanel.Dock="Top" Text="{Binding FamilyTitle}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+      <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0"
+              IsVisible="{Binding SelectedEffect, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding SelectedEffect.Name}" FontWeight="SemiBold" Margin="0,0,0,4" />
+          <ItemsControl ItemsSource="{Binding EffectParams}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:EffectParamViewModel">
+                <StackPanel IsVisible="{Binding IsVisible}" Margin="0,0,16,0" Width="190">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Classes="muted" />
+                    <TextBlock Text="{Binding Label}" />
+                  </DockPanel>
+                  <Slider Minimum="0" Maximum="255" Value="{Binding Value}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding EffectOptions}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:EffectParamViewModel">
+                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsVisible="{Binding IsVisible}" Margin="0,0,14,0" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Effects}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:EffectItemViewModel">
+              <Button Classes="tile" Classes.active="{Binding IsSelected}" Margin="0,0,6,6" Padding="10,7"
+                      Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).PickEffectCommand}" CommandParameter="{Binding}">
+                <Grid ColumnDefinitions="76,10,*,Auto,Auto,Auto">
+                  <ctl:StripSwatch Grid.Column="0" Height="18" LedSize="5" Fill="{Binding Preview}"
+                                   Animate="{Binding IsSelected}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Description}" Classes="muted" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Text="{Binding Badges}" Classes="muted" VerticalAlignment="Center" Margin="6,0" />
+                  <Button Grid.Column="4" Classes="ghost" Classes.on="{Binding IsFavorite}" ToolTip.Tip="Favorite"
+                          Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).ToggleFavoriteEffectCommand}" CommandParameter="{Binding}">
+                    <PathIcon Width="14" Height="14" Data="M12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6Z" />
+                  </Button>
+                  <Button Grid.Column="5" Classes="ghost" ToolTip.Tip="Hide this effect everywhere"
+                          Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).HideEffectCommand}" CommandParameter="{Binding}">
+                    <PathIcon Width="14" Height="14" Data="M3.5 2.1 2.1 3.5l3.2 3.2C3.6 8 2.3 9.8 1.5 12c1.7 4.4 6 7.5 10.5 7.5 1.8 0 3.5-.5 5-1.3l3.5 3.5 1.4-1.4ZM12 17.5c-3.4 0-6.6-2.2-8.2-5.5.7-1.5 1.7-2.8 3-3.8l1.8 1.8A4 4 0 0 0 14 15.4l1.6 1.6c-1.1.3-2.3.5-3.6.5Zm0-13c4.5 0 8.8 3.1 10.5 7.5-.5 1.3-1.2 2.5-2.1 3.5l-1.4-1.4c.6-.6 1-1.3 1.4-2.1-1.6-3.3-4.8-5.5-8.4-5.5-.7 0-1.4.1-2.1.2L8.3 5.1C9.5 4.7 10.7 4.5 12 4.5Z" />
+                  </Button>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- ===== Palette ===== -->
+    <DockPanel Grid.Column="4">
+      <TextBlock DockPanel.Dock="Top" Text="Palette" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+      <!-- Effect ignores palettes: say so instead of offering 70 palettes that do nothing. -->
+      <Border DockPanel.Dock="Top" Classes="card" IsVisible="{Binding !ShowPalette}">
+        <StackPanel Spacing="8">
+          <TextBlock TextWrapping="Wrap" FontWeight="SemiBold">
+            <Run Text="{Binding SelectedEffect.Name}" /><Run Text=" doesn’t use a palette" />
+          </TextBlock>
+          <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="13"
+                     Text="It takes its colors from the color slots, so palettes are hidden. Pick colors on the Color tab." />
+          <ItemsControl ItemsSource="{Binding ColorSlots}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ColorSlotViewModel">
+                <StackPanel IsVisible="{Binding IsVisible}" Spacing="2">
+                  <Border Width="40" Height="40" CornerRadius="10" BorderBrush="#40808080" BorderThickness="1"
+                          Background="{Binding Color, Converter={StaticResource WledColorToBrush}}" />
+                  <TextBlock Text="{Binding Label}" Classes="muted" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <DockPanel IsVisible="{Binding ShowPalette}">
+        <TextBlock DockPanel.Dock="Top" Classes="eyebrow">
+          <Run Text="SUGGESTED FOR " /><Run Text="{Binding SelectedEffect.Name}" />
+        </TextBlock>
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding SuggestedPalettes}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PaletteItemViewModel">
+              <Button Classes="tile" Classes.active="{Binding IsSelected}" Margin="0,0,6,6" Padding="8"
+                      Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).PickPaletteCommand}" CommandParameter="{Binding}">
+                <StackPanel Spacing="5">
+                  <Border Height="24" CornerRadius="6" Background="{Binding Preview}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock DockPanel.Dock="Top" Classes="eyebrow" Text="ALL PALETTES BY COLOR" Margin="0,8,0,4" />
+        <TextBox DockPanel.Dock="Top" Text="{Binding PaletteFilter}" PlaceholderText="Search palettes…" Margin="0,0,0,6" />
+
+        <Panel>
+          <!-- Search results -->
+          <ScrollViewer IsVisible="{Binding PaletteFilter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <ItemsControl ItemsSource="{Binding Palettes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PaletteItemViewModel">
+                  <Button Classes="tile" Classes.active="{Binding IsSelected}" Margin="0,0,0,4" Padding="8,6"
+                          Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).PickPaletteCommand}" CommandParameter="{Binding}">
+                    <DockPanel>
+                      <Border DockPanel.Dock="Left" Width="90" Height="12" CornerRadius="6" Background="{Binding Preview}" Margin="0,0,10,0" />
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <!-- Color groups -->
+          <ScrollViewer IsVisible="{Binding PaletteFilter, Converter={x:Static StringConverters.IsNullOrEmpty}}">
+            <ItemsControl ItemsSource="{Binding PaletteGroups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PaletteGroupViewModel">
+                  <StackPanel Margin="0,0,0,4">
+                    <Button Classes="tile" Padding="10,7" Command="{Binding ToggleCommand}">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center">
+                          <Run Text="{Binding Count}" /><Run Text=" ›" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Name}" />
+                      </DockPanel>
+                    </Button>
+                    <ItemsControl ItemsSource="{Binding Palettes}" IsVisible="{Binding IsExpanded}" Margin="8,4,0,4">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PaletteItemViewModel">
+                          <Button Classes="tile" Classes.active="{Binding IsSelected}" Margin="0,0,0,4" Padding="8,5"
+                                  Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).PickPaletteCommand}" CommandParameter="{Binding}">
+                            <DockPanel>
+                              <Border DockPanel.Dock="Left" Width="80" Height="12" CornerRadius="6" Background="{Binding Preview}" Margin="0,0,10,0" />
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </DockPanel>
+  </Grid>
+</UserControl>

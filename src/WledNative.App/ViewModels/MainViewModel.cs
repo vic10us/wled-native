@@ -29,13 +29,23 @@ public sealed partial class MainViewModel : ObservableObject
         AutoDiscover = _settings.AutoDiscover;
         LivePreview = _settings.LivePreview;
         Theme = _settings.Theme;
+        Prefs = new UserPrefs(_settings);
+        Prefs.Changed += SaveSettings;
+        Mode = _settings.Mode ?? UiMode.Intermediate;
+        ShowModePicker = _settings.Mode is null;
+        // Pro opens straight onto a device; Beginner and Intermediate start at Home.
+        ShowHome = Mode != UiMode.Pro;
         _loading = false;
     }
+
+    public UserPrefs Prefs { get; }
 
     public UpdateService Updates { get; }
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
     public ObservableCollection<string> GroupPresetNames { get; } = [];
     public static IReadOnlyList<string> Themes { get; } = ["Default", "Light", "Dark"];
+    public static IReadOnlyList<UiMode> ModeChoices { get; } = [UiMode.Beginner, UiMode.Intermediate, UiMode.Pro];
+    public const string OtherRoom = "Other lights";
 
     [ObservableProperty] public partial DeviceViewModel? SelectedDevice { get; set; }
     [ObservableProperty] public partial string NewDeviceHost { get; set; } = "";
@@ -53,7 +63,9 @@ public sealed partial class MainViewModel : ObservableObject
     public void Start()
     {
         _loading = true;
-        foreach (var d in _settings.Devices.ToList()) AddDeviceInternal(d.Host, d.Name, d.Mac);
+        foreach (var d in _settings.Devices.ToList()) AddDeviceInternal(d.Host, d.Name, d.Mac).Room = d.Room;
+        RebuildRooms();
+        RebuildScenes();
         SelectedDevice = Devices.FirstOrDefault(d => d.Host == _settings.SelectedHost) ?? Devices.FirstOrDefault();
         _loading = false;
         ApplyTheme();
@@ -118,15 +130,22 @@ public sealed partial class MainViewModel : ObservableObject
 
     private DeviceViewModel AddDeviceInternal(string host, string? name, string? mac)
     {
-        var vm = new DeviceViewModel(host, name, mac);
+        var vm = new DeviceViewModel(host, name, mac) { Mode = Mode };
+        vm.AttachPrefs(Prefs);
         vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(DeviceViewModel.IsChecked)) UpdateChecked();
-            else if (e.PropertyName == nameof(DeviceViewModel.Name)) SaveSettings();
+            switch (e.PropertyName)
+            {
+                case nameof(DeviceViewModel.IsChecked): UpdateChecked(); break;
+                case nameof(DeviceViewModel.Name): SaveSettings(); break;
+                case nameof(DeviceViewModel.Room): RebuildRooms(); SaveSettings(); break;
+                case nameof(DeviceViewModel.On) or nameof(DeviceViewModel.Status): UpdateRoomSummaries(); break;
+            }
         };
         vm.Changed += _ => UpdateGroupPresets();
         Devices.Add(vm);
         OnPropertyChanged(nameof(HasDevices));
+        if (!_loading) RebuildRooms();
         vm.Start();
         SelectedDevice ??= vm;
         return vm;
@@ -151,6 +170,7 @@ public sealed partial class MainViewModel : ObservableObject
         Devices.Remove(d);
         if (SelectedDevice == d) SelectedDevice = Devices.FirstOrDefault();
         OnPropertyChanged(nameof(HasDevices));
+        RebuildRooms();
         UpdateChecked();
         SaveSettings();
         await d.DisposeAsync();
@@ -160,6 +180,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         oldValue?.SetLiveView(false);
         newValue?.SetLiveView(LivePreview);
+        OnPropertyChanged(nameof(ShowDevice));
+        UpdateCurrent();
         if (!_loading) SaveSettings();
     }
 
@@ -269,7 +291,9 @@ public sealed partial class MainViewModel : ObservableObject
     private void SaveSettings()
     {
         if (_loading) return;
-        _settings.Devices = Devices.Select(d => new SavedDevice { Host = d.Host, Name = d.Name, Mac = d.Mac }).ToList();
+        _settings.Devices = Devices.Select(d => new SavedDevice { Host = d.Host, Name = d.Name, Mac = d.Mac, Room = string.IsNullOrWhiteSpace(d.Room) ? null : d.Room.Trim() }).ToList();
+        _settings.Mode = ShowModePicker ? _settings.Mode : Mode;
+        Prefs.WriteTo(_settings);
         _settings.SelectedHost = SelectedDevice?.Host;
         _settings.AutoDiscover = AutoDiscover;
         _settings.LivePreview = LivePreview;

@@ -1,0 +1,180 @@
+Solid
+Blink@!,Duty cycle;!,!;!;01
+Blink Rainbow@Frequency,Blink duration;!,!;!;01
+Strobe@!;!,!;!;01
+Strobe Rainbow@!;,!;!;01
+Wipe@!,!;!,!;!
+Sweep@!,!;!,!;!
+Wipe Random@!;;!
+Sweep Random@!;;!
+Random Colors@!,Fade time;;!;01
+Dynamic@!,!,,,,Smooth;;!
+Dynamic Smooth@!,!;;!
+Breathe@!;!,!;!;01
+Fade@!;!,!;!;01
+Scan@!,# of dots,,,,,Overlay;!,!,!;!
+Scan Dual@!,# of dots,,,,,Overlay;!,!,!;!
+Colorloop@!,Saturation;;!;01
+Rainbow@!,Size;;!
+Theater@!,Gap size;!,!;!
+Theater Rainbow@!,Gap size;,!;!
+Running Dual@!,Wave width;L,!,R;!
+Running@!,Wave width;!,!;!
+Saw@!,Width;!,!;!
+Twinkle@!,!;!,!;!;;m12=0
+Dissolve@Repeat speed,Dissolve speed,,,,Random;!,!;!
+Dissolve Rnd@Repeat speed,Dissolve speed;,!;!
+Sparkle@!,,,,,,Overlay;!,!;!;;m12=0
+Sparkle Dark@!,!,,,,,Overlay;Bg,Fx;!;;m12=0
+Sparkle+@!,!,,,,,Overlay;Bg,Fx;!;;m12=0
+Strobe Mega@!,!;!,!;!;01
+Android@!,Width;!,!;!;;m12=1
+Chase@!,Width;!,!,!;!
+Chase Random@!,Width;!,,!;!
+Chase Rainbow@!,Width;!,!;!
+Rainbow Runner@!,Size;Bg;!
+Colorful@!,Saturation;1,2,3;!
+Traffic Light@!,US style;,!;!
+Chase Flash@!;Bg,Fx;!
+Chase Flash Rnd@!;!,!;!
+Chase 2@!,Width;!,!;!
+Stream@!,Zone size;;!
+Scanner@!,Trail,Delay,,,Dual,Bi-delay;!,!,!;!;;m12=0,c1=0
+Scanner Dual@!,Trail,Delay,,,Dual,Bi-delay;!,!,!;!;;m12=0,c1=0
+Lighthouse@!,Fade rate;!,!;!
+Fireworks@,Frequency;!,!;!;12;ix=192,pal=11
+Rain@!,Spawning rate;!,!;!;12;ix=128,pal=0
+Fire Flicker@!,!;!;!;01
+Gradient@!,Spread;!,!;!;;ix=16
+Loading@!,Fade;!,!;!;;ix=16
+Two Dots@!,Dot size,,,,,Overlay;1,2,Bg;!
+Fairy@!,# of flashers;!,!;!
+Fairytwinkle@!,!;!,!;!;;m12=0
+Chase 3@!,Size;1,2,3;!
+ICU@!,!,,,,,Overlay;!,!;!
+Tri Wipe@!;1,2,3;!
+Tri Fade@!;1,2,3;!
+Multi Comet@!,Fade;!,!;!;1
+Stream 2@!;;
+Oscillate
+Lightning@!,!,,,,,Overlay;!,!;!
+Pride 2015@!;;
+Juggle@!,Trail;;!;;sx=64,ix=128
+Palette@Shift,Size,Rotation,,,Animate Shift,Animate Rotation,Anamorphic;;!;12;ix=112,c1=0,o1=1,o2=0,o3=1
+Fire 2012@Cooling,Spark rate,,2D Blur,Boost;;!;1;sx=64,ix=160,m12=1,c2=128
+Colorwaves@!,Hue;!;!
+Bpm@!;!;!;;sx=64
+Fill Noise@!;!;!
+Noise 1@!;!;!
+Noise 2@!;!;!
+Noise 3@!;!;!
+Noise 4@!;!;!
+Colortwinkles@Fade speed,Spawn speed;;!;;m12=0
+Lake@!;Fx;!
+Meteor@!,Trail,,,,Gradient;!;!;1
+Meteor Smooth@!,Trail,,,,Gradient;;!;1
+Railway@!,Smoothness;1,2;!
+Ripple@!,Wave #,,,,,Overlay;,!;!;12
+Ripple Rainbow@!,Wave #;;!;12
+Twinklefox@!,Twinkle rate,,,,Cool;!,!;!
+Twinklecat@!,Twinkle rate,,,,Cool;!,!;!
+Halloween Eyes@Eye off time,Eye on time,,,,,Overlay;!,!;!;12
+Solid Pattern@Fg size,Bg size;Fg,!;!;;pal=0
+Solid Pattern Tri@,Size;1,2,3;;;pal=0
+Spots@Spread,Width,,,,,Overlay;!,!;!
+Spots Fade@Spread,Width,,,,,Overlay;!,!;!
+Bouncing Balls@Gravity,# of balls,,,,,Overlay;!,!,!;!;1;m12=1
+Rolling Balls@!,# of balls,,,,Collisions,Overlay,Trails;!,!,!;!;1;m12=1
+Sinelon@!,Trail;!,!,!;!
+Sinelon Dual@!,Trail;!,!,!;!
+Sinelon Rainbow@!,Trail;,,!;!
+Glitter@!,!,,,,,Overlay;,,Glitter color;!;;pal=0,m12=0
+Solid Glitter@,!;Bg,,Glitter color;;;m12=0
+Popcorn@!,!,,,,,Overlay;!,!,!;!;;m12=1
+Candle@!,!;!,!;!;01;sx=96,ix=224,pal=0
+Candle Multi@!,!;!,!;!;;sx=96,ix=224,pal=0
+Fireworks Starburst@Chance,Fragments,,,,,Overlay;,!;!;;pal=11,m12=0
+Fireworks 1D@Gravity,Firing side,,,,,,Blur;!,!;!;12;pal=11,ix=128
+Drip@Gravity,# of drips,,,,,Overlay;!,!;!;;m12=1
+Tetrix@!,Width,,,,One color;!,!;!;;sx=0,ix=0,pal=11,m12=1
+Plasma@Phase,!;!;!
+Percent@!,% of fill,,,,One color;!,!;!
+Heartbeat@!,!;!,!;!;01;m12=1
+Pacifica@!,Angle;;!;;pal=51
+Sunrise@Time [min],Width;;!;;sx=60
+Phased@!,!;!,!;!
+Phased Noise@!,!;!,!;!
+Twinkleup@!,Intensity;!,!;!;;m12=0
+Noise Pal@!,Scale;;!
+Sine@!,Scale;;!
+Flow@!,Zones;;!;;m12=1
+Chunchun@!,Gap size;!,!;!
+Dancing Shadows@!,# of shadows;!;!
+Washing Machine@!,!;;!
+Blends@Shift speed,Blend speed;;!
+TV Simulator@!,!;;!;01
+Aurora@!,!;1,2,3;!;;sx=24,pal=50
+Perlin Move@!,# of pixels,Fade rate;!,!;!
+Wavesins@!,Brightness variation,Starting color,Range of colors,Color variation;!;!
+Flow Stripe@Hue speed,Effect speed;;
+Black Hole@Fade rate,Outer Y freq.,Outer X freq.,Inner X freq.,Inner Y freq.,Solid,,Blur;!;!;2;pal=11
+Colored Bursts@Speed,# of lines,,,Blur,Gradient,,Dots;;!;2;c3=16
+DNA@Scroll speed,Blur;;!;2
+DNA Spiral@Scroll speed,Y frequency;;!;2
+Drift@Rotation speed,Blur amount,,,,Twin;;!;2
+Firenoise@X scale,Y scale,,,,Palette;;!;2;pal=66
+Frizzles@X frequency,Y frequency,Blur;;!;2
+Game Of Life@!;!,!;!;2
+Hiphotic@X scale,Y scale,,,Speed;!;!;2
+Julia@,Max iterations per pixel,X center,Y center,Area size;!;!;2;ix=24,c1=128,c2=128,c3=16
+Lissajous@X frequency,Fade rate,,,Speed;!;!;2;c3=15
+Matrix@!,Spawning rate,Trail,,,Custom color;Spawn,Trail;;2
+Metaballs@!;;!;2
+Noise2D@!,Scale;;!;2
+Plasma Ball@Speed,,Fade,Blur;;!;2
+Polar Lights@!,Scale;;;2
+Pulser@!,Blur;;!;2
+Sindots@!,Dot distance,Fade rate,Blur;;!;2
+Squared Swirl@,,,,Blur;;!;2
+Sun Radiation@Variance,Brightness;;;2
+Tartan@X scale,Y scale,,,Sharpness;;!;2
+Spaceships@!,Blur;;!;2
+Crazy Bees@!,Blur;;;2
+Ghost Rider@Fade rate,Blur;;!;2
+Blobs@!,# blobs,Blur,Trail;!;!;2;c1=8
+Scrolling Text@!,Y Offset,Trail,Font size,Rotate,Gradient,Overlay,Reverse;!,!,Gradient;!;2;ix=128,c1=0,rev=0,mi=0,rY=0,mY=0
+Drift Rose@Fade,Blur;;;2
+Rotozoomer@!,Scale,,,,Alt;;!;2;pal=54
+Ripple Peak@Fade rate,Max # of ripples,Select bin,Volume (min);!,!;!;1v;c2=0,m12=0,si=0
+Swirl@!,Sensitivity,Blur;,Bg Swirl;!;2v;ix=64,si=0
+Waverly@Amplification,Sensitivity,,,,,Blur;;!;2v;ix=64,si=0
+Gravcenter@Rate of fall,Sensitivity;!,!;!;1v;ix=128,m12=2,si=0
+Gravcentric@Rate of fall,Sensitivity;!,!;!;1v;ix=128,m12=3,si=0
+Gravimeter@Rate of fall,Sensitivity;!,!;!;1v;ix=128,m12=2,si=0
+Juggles@!,# of balls;!,!;!;01v;m12=0,si=0
+Matripix@!,Brightness;!,!;!;1v;ix=64,m12=2,si=1
+Midnoise@Fade rate,Max. length;!,!;!;1v;ix=128,m12=1,si=0
+Noisefire@!,!;;;01v;m12=2,si=0
+Noisemeter@Fade rate,Width;!,!;!;1v;ix=128,m12=2,si=0
+Pixelwave@!,Sensitivity;!,!;!;1v;ix=64,m12=2,si=0
+Plasmoid@Phase,# of pixels;!,!;!;01v;sx=128,ix=128,m12=0,si=0
+Puddlepeak@Fade rate,Puddle size,Select bin,Volume (min);!,!;!;1v;c2=0,m12=0,si=0
+Puddles@Fade rate,Puddle size;!,!;!;1v;m12=0,si=0
+Pixels@Fade rate,# of pixels;!,!;!;1v;m12=0,si=0
+Blurz@Fade rate,Blur;!,Color mix;!;1f;m12=0,si=0
+DJ Light@Speed;;;01f;m12=2,si=0
+Freqmap@Fade rate,Starting color;!,!;!;1f;m12=0,si=0
+Freqmatrix@Speed,Sound effect,Low bin,High bin,Sensitivity;;;01f;m12=3,si=0
+Freqpixels@Fade rate,Starting color and # of pixels;!,!,;!;1f;m12=0,si=0
+Freqwave@Speed,Sound effect,Low bin,High bin,Pre-amp;;;01f;m12=2,si=0
+Gravfreq@Rate of fall,Sensitivity;!,!;!;1f;ix=128,m12=0,si=0
+Noisemove@Speed of perlin movement,Fade rate;!,!;!;01f;m12=0,si=0
+Rocktaves@;!,!;!;01f;m12=1,si=0
+Waterfall@!,Adjust color,Select bin,Volume (min);!,!;!;01f;c2=0,m12=2,si=0
+GEQ@Fade speed,Ripple decay,# of bands,,,Color bars;!,,Peaks;!;2f;c1=255,c2=64,pal=11,si=0
+Funky Plank@Scroll speed,,# of bands;;;2f;si=0
+Akemi@Color speed,Dance;Head palette,Arms & Legs,Eyes & Mouth;Face palette;2f;si=0
+Distortion Waves@!,Scale;;;2
+Soap@!,Smoothness;;!;2
+Octopus@!,,Offset X,Offset Y,Legs,fasttan;;!;2;
+Waving Cell@!,,Amplitude 1,Amplitude 2,Amplitude 3;;!;2

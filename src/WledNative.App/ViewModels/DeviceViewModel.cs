@@ -66,6 +66,10 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsOnline), nameof(StatusText))]
     public partial ConnectionStatus Status { get; set; } = ConnectionStatus.Connecting;
     [ObservableProperty] public partial bool IsChecked { get; set; }
+    /// <summary>This device's page is open (sidebar highlight).</summary>
+    [ObservableProperty] public partial bool IsCurrent { get; set; }
+    /// <summary>Room this light belongs to on the Home screen; null/empty = "Other lights".</summary>
+    [ObservableProperty] public partial string? Room { get; set; }
     [ObservableProperty] public partial bool HasState { get; set; }
     public bool IsOnline => Status is ConnectionStatus.Online or ConnectionStatus.Polling;
     public string StatusText => Status switch
@@ -146,16 +150,16 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial EffectItemViewModel? SelectedEffect { get; set; }
     [ObservableProperty] public partial string EffectFilter { get; set; } = "";
     [ObservableProperty] public partial bool ShowPalette { get; set; } = true;
-    [ObservableProperty] public partial bool Only2DEffects { get; set; }
-
     partial void OnEffectFilterChanged(string value) => FilterEffects();
-    partial void OnOnly2DEffectsChanged(bool value) => FilterEffects();
 
-    partial void OnSelectedEffectChanged(EffectItemViewModel? value)
+    partial void OnSelectedEffectChanged(EffectItemViewModel? oldValue, EffectItemViewModel? newValue)
     {
-        if (value is null) return;
-        UpdateEffectControls(value.Info.Metadata);
-        if (!Muted) SendSeg("fx", value.Id);
+        if (oldValue is not null) oldValue.IsSelected = false;
+        if (newValue is null) return;
+        newValue.IsSelected = true;
+        UpdateEffectControls(newValue.Info.Metadata);
+        UpdateSuggestedPalettes(newValue);
+        if (!Muted) SendSeg("fx", newValue.Id);
     }
 
     public string EffectName(int id) => id >= 0 && id < _device.Effects.Count ? _device.Effects[id].Name : $"FX {id}";
@@ -164,9 +168,12 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     {
         var f = EffectFilter.Trim();
         var keep = SelectedEffect;
-        var items = _allEffects.Where(e =>
-            (f.Length == 0 || e.Name.Contains(f, StringComparison.OrdinalIgnoreCase)) &&
-            (!Only2DEffects || e.Info.Metadata.Is2D));
+        // Searching looks across every family; otherwise show the chosen family.
+        var items = _allEffects.Where(e => Visible(e) && (f.Length > 0
+            ? e.Name.Contains(f, StringComparison.OrdinalIgnoreCase) || e.Description.Contains(f, StringComparison.OrdinalIgnoreCase)
+            : SelectedFamily switch { "all" => true, "favorites" => e.IsFavorite, var fam => e.Family == fam }));
+        FamilyTitle = f.Length > 0 ? $"Results for “{f}”" : Families.FirstOrDefault(c => c.Id == SelectedFamily)?.Label ?? "All effects";
+        foreach (var c in Families) c.IsSelected = f.Length == 0 && c.Id == SelectedFamily;
         Applying(() =>
         {
             Effects.Clear();
@@ -177,19 +184,22 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void UpdateEffectControls(EffectMetadata m)
     {
+        // Intermediate shows speed and intensity; Pro shows every slider and option the effect has.
+        var pro = IsPro;
         for (var i = 0; i < 5; i++)
         {
             EffectParams[i].Label = m.Sliders[i] ?? "";
-            EffectParams[i].IsVisible = m.Sliders[i] is not null;
+            EffectParams[i].IsVisible = m.Sliders[i] is not null && (pro || i < 2);
         }
         for (var i = 0; i < 3; i++)
         {
             EffectOptions[i].Label = m.Options[i] ?? "";
-            EffectOptions[i].IsVisible = m.Options[i] is not null;
+            EffectOptions[i].IsVisible = m.Options[i] is not null && pro;
             ColorSlots[i].Label = m.Colors[i] ?? EffectMetadata.DefaultColorLabels[i];
             ColorSlots[i].IsVisible = m.Colors[i] is not null;
         }
-        ShowPalette = m.UsesPalette;
+        // Effects without metadata (e.g. Solid) default to "uses palette"; the catalog knows better.
+        ShowPalette = m.UsesPalette && !(SelectedEffect is { } sel && Catalog.Find(sel.Name) is { Palettes.Count: 0 });
     }
 
     // ---- palettes ----
@@ -210,9 +220,12 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
         });
     }
 
-    partial void OnSelectedPaletteChanged(PaletteItemViewModel? value)
+    partial void OnSelectedPaletteChanged(PaletteItemViewModel? oldValue, PaletteItemViewModel? newValue)
     {
-        if (value is not null && !Muted) SendSeg("pal", value.Id);
+        if (oldValue is not null) oldValue.IsSelected = false;
+        if (newValue is null) return;
+        newValue.IsSelected = true;
+        if (!Muted) SendSeg("pal", newValue.Id);
     }
 
     private void RefreshDynamicPalettes()
@@ -274,7 +287,23 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial bool NewPresetSelectedOnly { get; set; }
     [ObservableProperty] public partial PlaylistEditorViewModel? PlaylistEditor { get; set; }
 
-    [RelayCommand] private Task ApplyPreset(PresetViewModel p) => SafeSend(new JsonObject { ["ps"] = p.Id });
+    [RelayCommand]
+    private Task ApplyPreset(PresetViewModel p)
+    {
+        RecordHistory();
+        return SafeSend(new JsonObject { ["ps"] = p.Id });
+    }
+
+    /// <summary>Effect thumbnail: its best palette's real colors when known, else a family impression.</summary>
+    private IBrush EffectPreview(EffectInfo e, WledNative.Core.Catalog.EffectEntry? entry, string family)
+    {
+        if (e.Metadata.UsesPalette && entry is { Palettes.Count: > 0 })
+        {
+            var pal = _device.Palettes.FirstOrDefault(p => string.Equals(p.Name, entry.Palettes[0], StringComparison.OrdinalIgnoreCase));
+            if (pal is { Stops.Count: > 1 } && pal.Stops.All(s => s.Reference is null)) return ColorUtil.GradientFor(pal.Stops, []);
+        }
+        return PreviewBrushes.ForFamily(family);
+    }
 
     [RelayCommand]
     private async Task SavePreset()
@@ -528,6 +557,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
         EditorWhite = SelectedSlot.White;
         Cct = seg.Cct;
         RefreshDynamicPalettes();
+        CurrentBrush = DescribeBrush();
 
         var fx = _allEffects.FirstOrDefault(e => e.Id == seg.Effect);
         if (fx is not null)
@@ -593,14 +623,28 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
 
     private void OnCatalogLoaded()
     {
+        var slots = ColorSlots.Select(s => s.Color.ToWled()).ToList();
+        _allPalettes = _device.Palettes.Select(p => new PaletteItemViewModel(p) { Preview = ColorUtil.GradientFor(p.Stops, slots) }).ToList();
+        var info = _device.Info;
         _allEffects = _device.Effects
             .Where(e => !e.IsReserved)
             .OrderBy(e => e.Id == 0 ? 0 : 1).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(e => new EffectItemViewModel(e)).ToList();
-        var slots = ColorSlots.Select(s => s.Color.ToWled()).ToList();
-        _allPalettes = _device.Palettes.Select(p => new PaletteItemViewModel(p) { Preview = ColorUtil.GradientFor(p.Stops, slots) }).ToList();
+            .Select(e =>
+            {
+                var entry = Catalog.Find(e.Name);
+                var family = Catalog.FamilyOf(e);
+                var vm = new EffectItemViewModel(e, family, entry?.Description ?? "", info.Supports(e))
+                {
+                    IsFavorite = _prefs.IsFavoriteEffect(e.Name),
+                    Preview = EffectPreview(e, entry, family),
+                };
+                return vm;
+            }).ToList();
+        BuildFamilies();
         FilterEffects();
         OnPaletteFilterChanged(PaletteFilter);
+        BuildPaletteGroups();
+        BuildLooks();
         Applying(ApplyFromDevice);
     }
 

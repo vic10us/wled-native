@@ -39,6 +39,8 @@ public sealed class WledInfo
     [JsonPropertyName("u")] public System.Text.Json.Nodes.JsonObject? Usermods { get; set; }
 
     [JsonIgnore] public bool Is2D => Leds.Matrix is { Width: > 0, Height: > 0 };
+    /// <summary>True when the AudioReactive usermod is present (sound-reactive effects can work).</summary>
+    [JsonIgnore] public bool HasAudio => Usermods is { } u && u.Any(kv => kv.Key.Contains("Audio", StringComparison.OrdinalIgnoreCase));
 }
 
 public sealed class LedInfo

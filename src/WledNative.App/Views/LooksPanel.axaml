@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WledNative.App.ViewModels"
+             xmlns:ctl="using:WledNative.App.Controls"
+             x:Class="WledNative.App.Views.LooksPanel"
+             x:DataType="vm:DeviceViewModel">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,4,0,8">
+      <CheckBox DockPanel.Dock="Right" Content="Try on hover" IsChecked="{Binding TryOnHover}"
+                ToolTip.Tip="Rest the pointer on a look to see it on the lights; move away to go back" />
+      <StackPanel>
+        <TextBlock Text="How should it feel?" Classes="h1" />
+        <TextBlock Classes="muted" Text="Pick a look. Each one is an effect, palette and settings that work well together." />
+      </StackPanel>
+    </DockPanel>
+
+    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Moods}" Margin="0,0,0,6">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ChipViewModel">
+          <ToggleButton Classes="chip" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                        Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).PickMoodCommand}" CommandParameter="{Binding}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding Label}" />
+              <TextBlock Text="{Binding Count}" Opacity="0.6" />
+            </StackPanel>
+          </ToggleButton>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding LooksNote}" Classes="muted" Margin="0,6,0,0"
+               IsVisible="{Binding LooksNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <ScrollViewer>
+      <StackPanel>
+        <ItemsControl ItemsSource="{Binding Looks}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="232" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LookItemViewModel">
+              <Button Classes="tile" Classes.active="{Binding IsActive}" Margin="0,0,10,10" Height="118"
+                      PointerEntered="OnLookEnter" PointerExited="OnLookExit"
+                      Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).ApplyLookCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{Binding Description}">
+                <Grid RowDefinitions="Auto,*,Auto">
+                  <ctl:StripSwatch Grid.Row="0" Height="26" LedSize="9" Animate="True" Fill="{Binding Preview}" />
+                  <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                    <Button DockPanel.Dock="Right" Classes="ghost" Classes.on="{Binding IsFavorite}" VerticalAlignment="Top"
+                            ToolTip.Tip="Favorite"
+                            Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).ToggleFavoriteLookCommand}" CommandParameter="{Binding}">
+                      <PathIcon Width="15" Height="15" Data="M12 21 10.6 19.7C5.4 15 2 11.9 2 8.1 2 5 4.4 2.6 7.5 2.6c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1C19.6 2.6 22 5 22 8.1c0 3.8-3.4 6.9-8.6 11.6Z" />
+                    </Button>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Mood}" Classes="muted" />
+                    </StackPanel>
+                  </DockPanel>
+                  <TextBlock Grid.Row="2" Text="{Binding Recipe}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel IsVisible="{Binding !Looks.Count}" Margin="0,30" HorizontalAlignment="Center" Spacing="4">
+          <TextBlock Text="Nothing here yet" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="Tap the heart on any look to add it to Favorites." HorizontalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

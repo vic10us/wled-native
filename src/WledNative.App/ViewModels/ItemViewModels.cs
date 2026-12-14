@@ -32,13 +32,21 @@ public sealed partial class ColorSlotViewModel : ObservableObject
     public byte White { get; set; }
 }
 
-public sealed class EffectItemViewModel(EffectInfo info)
+public sealed partial class EffectItemViewModel(EffectInfo info, string family, string description, bool supported) : ObservableObject
 {
     public EffectInfo Info { get; } = info;
     public int Id => Info.Id;
     public string Name => Info.Name;
+    public string Family { get; } = family;
+    public string Description { get; } = description;
+    /// <summary>False when the device can't show it (2D-only on a strip, sound-reactive without a microphone).</summary>
+    public bool Supported { get; } = supported;
+    public bool UsesPalette => Info.Metadata.UsesPalette;
     public string Badges =>
         string.Join(" ", new[] { Info.Metadata.Is2D ? "2D" : null, Info.Metadata.VolumeReactive || Info.Metadata.FrequencyReactive ? "♪" : null }.Where(b => b is not null));
+    [ObservableProperty] public partial bool IsFavorite { get; set; }
+    [ObservableProperty] public partial IBrush? Preview { get; set; }
+    [ObservableProperty] public partial bool IsSelected { get; set; }
 }
 
 public sealed partial class PaletteItemViewModel(PaletteInfo info) : ObservableObject
@@ -48,6 +56,7 @@ public sealed partial class PaletteItemViewModel(PaletteInfo info) : ObservableO
     public string Name => Info.Name;
     public bool HasDynamicStops => Info.Stops.Any(s => s.Reference is not null);
     [ObservableProperty] public partial IBrush? Preview { get; set; }
+    [ObservableProperty] public partial bool IsSelected { get; set; }
 }
 
 public sealed partial class PresetViewModel(Preset preset) : ObservableObject

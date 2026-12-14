@@ -1,0 +1,610 @@
+[
+  {
+    "name": "Crackling fireplace",
+    "mood": "Cozy",
+    "desc": "Flames rising and flickering from one end",
+    "effect": "Fire 2012",
+    "palette": "Fire",
+    "sx": 80,
+    "ix": 160,
+    "colors": null,
+    "bri": 180
+  },
+  {
+    "name": "Candlelight",
+    "mood": "Cozy",
+    "desc": "Many small candles flickering independently",
+    "effect": "Candle Multi",
+    "palette": "* Color 1",
+    "sx": 96,
+    "ix": 224,
+    "colors": [
+      "#FF8A1E",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 150
+  },
+  {
+    "name": "Warm ember glow",
+    "mood": "Cozy",
+    "desc": "Deep orange light breathing slowly",
+    "effect": "Breathe",
+    "palette": "* Color 1",
+    "sx": 40,
+    "ix": 128,
+    "colors": [
+      "#FF4A00",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 140
+  },
+  {
+    "name": "Sunset lounge",
+    "mood": "Cozy",
+    "desc": "Rolling waves of sunset oranges and pinks",
+    "effect": "Colorwaves",
+    "palette": "Sunset",
+    "sx": 40,
+    "ix": 128,
+    "colors": null,
+    "bri": 160
+  },
+  {
+    "name": "Lava lamp",
+    "mood": "Cozy",
+    "desc": "Slow swirling blobs of red and orange",
+    "effect": "Plasma",
+    "palette": "Lava",
+    "sx": 30,
+    "ix": 128,
+    "colors": null,
+    "bri": 160
+  },
+  {
+    "name": "Warm fairy lights",
+    "mood": "Cozy",
+    "desc": "Warm white fairy lights gently twinkling",
+    "effect": "Fairytwinkle",
+    "palette": "* Color 1",
+    "sx": 60,
+    "ix": 128,
+    "colors": [
+      "#FFB45A",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 150
+  },
+  {
+    "name": "Autumn evening",
+    "mood": "Cozy",
+    "desc": "Soft twinkles in autumn leaf colors",
+    "effect": "Twinklefox",
+    "palette": "Autumn",
+    "sx": 60,
+    "ix": 100,
+    "colors": null,
+    "bri": 150
+  },
+  {
+    "name": "Ocean breathing",
+    "mood": "Calm",
+    "desc": "Layered ocean waves in blues and greens",
+    "effect": "Pacifica",
+    "palette": "Atlantica",
+    "sx": 60,
+    "ix": 128,
+    "colors": null,
+    "bri": 160
+  },
+  {
+    "name": "Northern lights",
+    "mood": "Calm",
+    "desc": "Slow drifting aurora curtains",
+    "effect": "Aurora",
+    "palette": "Aurora",
+    "sx": 24,
+    "ix": 128,
+    "colors": null,
+    "bri": 170
+  },
+  {
+    "name": "Lake shimmer",
+    "mood": "Calm",
+    "desc": "Gentle shimmering water surface",
+    "effect": "Lake",
+    "palette": "Ocean",
+    "sx": 60,
+    "ix": 128,
+    "colors": null,
+    "bri": 150
+  },
+  {
+    "name": "Pastel dreams",
+    "mood": "Calm",
+    "desc": "Pastel pixels slowly glowing and fading",
+    "effect": "Colortwinkles",
+    "palette": "Pastel",
+    "sx": 40,
+    "ix": 80,
+    "colors": null,
+    "bri": 140
+  },
+  {
+    "name": "Lavender breathe",
+    "mood": "Calm",
+    "desc": "Soft lavender pulse, slow as breathing",
+    "effect": "Breathe",
+    "palette": "* Color 1",
+    "sx": 30,
+    "ix": 128,
+    "colors": [
+      "#9B7BFF",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 130
+  },
+  {
+    "name": "Cherry blossom",
+    "mood": "Calm",
+    "desc": "Slow waves of pink blossom tones",
+    "effect": "Colorwaves",
+    "palette": "Sakura",
+    "sx": 30,
+    "ix": 100,
+    "colors": null,
+    "bri": 150
+  },
+  {
+    "name": "Night light",
+    "mood": "Calm",
+    "desc": "Very dim warm amber glow",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FF6A10",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 25
+  },
+  {
+    "name": "Drifting blobs",
+    "mood": "Calm",
+    "desc": "Soft blue blobs merging and splitting (2D)",
+    "effect": "Metaballs",
+    "palette": "Ocean",
+    "sx": 40,
+    "ix": 128,
+    "colors": null,
+    "bri": 150
+  },
+  {
+    "name": "Cool white",
+    "mood": "Focus",
+    "desc": "Crisp 6500K-style white for work",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#F5F7FF",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 255
+  },
+  {
+    "name": "Daylight",
+    "mood": "Focus",
+    "desc": "Neutral daylight white",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FFE4CE",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 255
+  },
+  {
+    "name": "Neutral white",
+    "mood": "Focus",
+    "desc": "Balanced 4000K-style white",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FFD1A3",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 230
+  },
+  {
+    "name": "Warm white",
+    "mood": "Focus",
+    "desc": "Classic 3000K-style warm white",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FFB46B",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 220
+  },
+  {
+    "name": "Reading lamp",
+    "mood": "Focus",
+    "desc": "Soft warm white for reading",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FFC58F",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 200
+  },
+  {
+    "name": "Evening wind-down",
+    "mood": "Focus",
+    "desc": "Dim amber with less blue light",
+    "effect": "Solid",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FF8C3C",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 100
+  },
+  {
+    "name": "Sunrise wake-up",
+    "mood": "Focus",
+    "desc": "Brightens from dark to daylight over 30 min",
+    "effect": "Sunrise",
+    "palette": "Default",
+    "sx": 30,
+    "ix": 128,
+    "colors": null,
+    "bri": 255
+  },
+  {
+    "name": "Thunderstorm",
+    "mood": "Nature",
+    "desc": "Sudden cold lightning flashes in the dark",
+    "effect": "Lightning",
+    "palette": "* Color 1",
+    "sx": 128,
+    "ix": 140,
+    "colors": [
+      "#C8D8FF",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 255
+  },
+  {
+    "name": "Rainfall",
+    "mood": "Nature",
+    "desc": "Blue drops falling down the strip",
+    "effect": "Rain",
+    "palette": "Ocean",
+    "sx": 100,
+    "ix": 128,
+    "colors": null,
+    "bri": 170
+  },
+  {
+    "name": "Forest canopy",
+    "mood": "Nature",
+    "desc": "Shifting greens like light through leaves",
+    "effect": "Noise 3",
+    "palette": "Forest",
+    "sx": 40,
+    "ix": 128,
+    "colors": null,
+    "bri": 160
+  },
+  {
+    "name": "Fireflies",
+    "mood": "Nature",
+    "desc": "Yellow-green glows blinking in the dark",
+    "effect": "Twinklefox",
+    "palette": "* Color 1",
+    "sx": 80,
+    "ix": 60,
+    "colors": [
+      "#B4FF28",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 170
+  },
+  {
+    "name": "Pond ripples",
+    "mood": "Nature",
+    "desc": "Ripples spreading like rain on a pond",
+    "effect": "Ripple",
+    "palette": "Ocean",
+    "sx": 100,
+    "ix": 128,
+    "colors": null,
+    "bri": 160
+  },
+  {
+    "name": "Spring meadow",
+    "mood": "Nature",
+    "desc": "Rolling greens and sky blues",
+    "effect": "Colorwaves",
+    "palette": "Landscape",
+    "sx": 50,
+    "ix": 128,
+    "colors": null,
+    "bri": 170
+  },
+  {
+    "name": "Starry night",
+    "mood": "Nature",
+    "desc": "White stars twinkling over deep navy",
+    "effect": "Twinklecat",
+    "palette": "* Color 1",
+    "sx": 60,
+    "ix": 80,
+    "colors": [
+      "#FFFFFF",
+      "#000814",
+      "#000000"
+    ],
+    "bri": 150
+  },
+  {
+    "name": "Polar sky",
+    "mood": "Nature",
+    "desc": "Rippling aurora curtains (2D)",
+    "effect": "Polar Lights",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": null,
+    "bri": 170
+  },
+  {
+    "name": "Rainbow flow",
+    "mood": "Party",
+    "desc": "Fast moving rainbow along the strip",
+    "effect": "Rainbow",
+    "palette": "Rainbow",
+    "sx": 180,
+    "ix": 128,
+    "colors": null,
+    "bri": 220
+  },
+  {
+    "name": "Dance floor",
+    "mood": "Party",
+    "desc": "Every pixel jumping to random party colors",
+    "effect": "Dynamic",
+    "palette": "Party",
+    "sx": 200,
+    "ix": 200,
+    "colors": null,
+    "bri": 230
+  },
+  {
+    "name": "Club pulse",
+    "mood": "Party",
+    "desc": "Pulsing palette stripes on a beat",
+    "effect": "Bpm",
+    "palette": "Party",
+    "sx": 128,
+    "ix": 128,
+    "colors": null,
+    "bri": 230
+  },
+  {
+    "name": "Fireworks show",
+    "mood": "Party",
+    "desc": "Rockets launching and bursting",
+    "effect": "Fireworks 1D",
+    "palette": "Rainbow",
+    "sx": 128,
+    "ix": 128,
+    "colors": null,
+    "bri": 255
+  },
+  {
+    "name": "Disco glitter",
+    "mood": "Party",
+    "desc": "Rainbow base with white glitter flashes",
+    "effect": "Glitter",
+    "palette": "Rainbow",
+    "sx": 180,
+    "ix": 120,
+    "colors": null,
+    "bri": 230
+  },
+  {
+    "name": "Meteor shower",
+    "mood": "Party",
+    "desc": "Icy meteors streaking with sparkling tails",
+    "effect": "Meteor",
+    "palette": "Icefire",
+    "sx": 160,
+    "ix": 128,
+    "colors": null,
+    "bri": 230
+  },
+  {
+    "name": "Beat meter",
+    "mood": "Party",
+    "desc": "Volume meter bouncing from the centre (audio)",
+    "effect": "Gravcenter",
+    "palette": "Party",
+    "sx": 128,
+    "ix": 128,
+    "colors": null,
+    "bri": 230
+  },
+  {
+    "name": "DJ booth",
+    "mood": "Party",
+    "desc": "Club-style pulses driven by the music (audio)",
+    "effect": "DJ Light",
+    "palette": null,
+    "sx": 128,
+    "ix": 128,
+    "colors": null,
+    "bri": 230
+  },
+  {
+    "name": "Hacker rain",
+    "mood": "Party",
+    "desc": "Falling green code (2D)",
+    "effect": "Matrix",
+    "palette": null,
+    "sx": 160,
+    "ix": 128,
+    "colors": null,
+    "bri": 200
+  },
+  {
+    "name": "Christmas twinkle",
+    "mood": "Seasonal",
+    "desc": "Red, green and gold twinkles",
+    "effect": "Twinklefox",
+    "palette": "Jul",
+    "sx": 80,
+    "ix": 100,
+    "colors": null,
+    "bri": 180
+  },
+  {
+    "name": "Candy cane",
+    "mood": "Seasonal",
+    "desc": "Red and white stripes moving along",
+    "effect": "Chase 2",
+    "palette": "* Colors 1&2",
+    "sx": 60,
+    "ix": 80,
+    "colors": [
+      "#FF0000",
+      "#FFFFFF",
+      "#000000"
+    ],
+    "bri": 180
+  },
+  {
+    "name": "Vintage Christmas bulbs",
+    "mood": "Seasonal",
+    "desc": "Old-fashioned C9 bulb colors stepping",
+    "effect": "Colorful",
+    "palette": "C9",
+    "sx": 40,
+    "ix": 128,
+    "colors": null,
+    "bri": 180
+  },
+  {
+    "name": "Haunted eyes",
+    "mood": "Seasonal",
+    "desc": "Glowing red eyes that blink and vanish",
+    "effect": "Halloween Eyes",
+    "palette": "* Color 1",
+    "sx": 128,
+    "ix": 128,
+    "colors": [
+      "#FF2000",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 200
+  },
+  {
+    "name": "Halloween stripes",
+    "mood": "Seasonal",
+    "desc": "Orange and purple stripes creeping along",
+    "effect": "Chase 2",
+    "palette": "* Colors 1&2",
+    "sx": 50,
+    "ix": 80,
+    "colors": [
+      "#FF6A00",
+      "#7A00FF",
+      "#000000"
+    ],
+    "bri": 180
+  },
+  {
+    "name": "Valentine heartbeat",
+    "mood": "Seasonal",
+    "desc": "Pink-red double pulse like a heartbeat",
+    "effect": "Heartbeat",
+    "palette": "* Color 1",
+    "sx": 60,
+    "ix": 128,
+    "colors": [
+      "#FF1050",
+      "#000000",
+      "#000000"
+    ],
+    "bri": 180
+  },
+  {
+    "name": "Stars and stripes",
+    "mood": "Seasonal",
+    "desc": "Red, white and blue bands running",
+    "effect": "Chase 3",
+    "palette": "* Colors Only",
+    "sx": 80,
+    "ix": 80,
+    "colors": [
+      "#FF0000",
+      "#FFFFFF",
+      "#0030FF"
+    ],
+    "bri": 200
+  },
+  {
+    "name": "Snowfall",
+    "mood": "Seasonal",
+    "desc": "White flakes falling on a dark blue sky",
+    "effect": "Rain",
+    "palette": "* Color 1",
+    "sx": 80,
+    "ix": 100,
+    "colors": [
+      "#FFFFFF",
+      "#000020",
+      "#000000"
+    ],
+    "bri": 170
+  },
+  {
+    "name": "Winter frost",
+    "mood": "Seasonal",
+    "desc": "Icy blue and white twinkles",
+    "effect": "Twinklecat",
+    "palette": "Icefire",
+    "sx": 60,
+    "ix": 100,
+    "colors": null,
+    "bri": 170
+  }
+]
