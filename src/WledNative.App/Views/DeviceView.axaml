@@ -1,0 +1,467 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WledNative.App.ViewModels"
+             xmlns:ctl="using:WledNative.App.Controls"
+             x:Class="WledNative.App.Views.DeviceView"
+             x:DataType="vm:DeviceViewModel">
+
+  <DockPanel Margin="14,10,14,10">
+
+    <!-- ============ Header ============ -->
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <ToggleButton Grid.Column="0" Width="44" Height="44" CornerRadius="22" FontSize="20" Margin="0,0,12,0"
+                      IsChecked="{Binding On}" IsEnabled="{Binding IsOnline}" Content="⏻" ToolTip.Tip="Power" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{Binding Name}" Classes="h1" />
+            <Ellipse Width="10" Height="10" VerticalAlignment="Center"
+                     Fill="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+            <TextBlock Text="{Binding StatusText}" Classes="muted" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Text="{Binding Subtitle}" Classes="muted" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Content="Web UI" Command="{Binding OpenWebUiCommand}" CommandParameter="" ToolTip.Tip="Open the device's own web interface" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card" Padding="10,6" Background="#22E74C3C" IsVisible="{Binding !IsOnline}">
+        <TextBlock TextWrapping="Wrap">
+          <Run Text="Device not reachable — retrying in the background. " FontWeight="SemiBold" />
+          <Run Text="Check that it is powered and on the same network." />
+        </TextBlock>
+      </Border>
+
+      <DockPanel IsEnabled="{Binding IsOnline}">
+        <TextBlock DockPanel.Dock="Left" Text="☀" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Brightness}" Width="34" TextAlignment="Right" VerticalAlignment="Center" />
+        <Slider Minimum="1" Maximum="255" Value="{Binding Brightness}" />
+      </DockPanel>
+
+      <ctl:LedPreview Height="18" Frame="{Binding LiveFrame}" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+      <Border Classes="card" Padding="8,4" IsVisible="{Binding IsLive}" Background="#33F39C12">
+        <DockPanel>
+          <ComboBox DockPanel.Dock="Right" ItemsSource="{x:Static vm:DeviceViewModel.LiveOverrideModes}"
+                    SelectedIndex="{Binding LiveOverride}" />
+          <TextBlock VerticalAlignment="Center">
+            <Run Text="Receiving live data: " /><Run Text="{Binding LiveSource}" FontWeight="SemiBold" />
+            <Run Text="  · Override:" />
+          </TextBlock>
+        </DockPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding QuickLoadPresets}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PresetViewModel">
+            <ToggleButton Content="{Binding QuickLoad}" Margin="0,0,6,6" MinWidth="40" ToolTip.Tip="{Binding Name}"
+                          IsChecked="{Binding IsActive, Mode=OneWay}"
+                          Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).ApplyPresetCommand}"
+                          CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- ============ Tabs ============ -->
+    <TabControl IsEnabled="{Binding HasState}">
+
+      <!-- ===== Lights: colors | effects | palettes ===== -->
+      <TabItem Header="Lights">
+        <Grid ColumnDefinitions="*,12,*,12,*" Margin="0,8,0,0">
+
+          <!-- Colors -->
+          <ScrollViewer Grid.Column="0">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Color" Classes="h2" />
+              <ItemsControl ItemsSource="{Binding ColorSlots}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ColorSlotViewModel">
+                    <ToggleButton IsVisible="{Binding IsVisible}" IsChecked="{Binding IsSelected, Mode=OneWay}" Padding="6,4"
+                                  Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).SelectSlotCommand}"
+                                  CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Width="20" Height="20" CornerRadius="10" BorderBrush="#60808080" BorderThickness="1"
+                                Background="{Binding Color, Converter={StaticResource WledColorToBrush}}" />
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </ToggleButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <ColorView Color="{Binding EditorColor}" IsVisible="{Binding HasRgb}"
+                         ColorSpectrumShape="Ring" IsAlphaEnabled="False" IsAlphaVisible="False"
+                         IsColorPaletteVisible="False" HorizontalAlignment="Left" />
+
+              <ItemsControl ItemsSource="{x:Static vm:DeviceViewModel.QuickColors}" IsVisible="{Binding HasRgb}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="Color">
+                    <Button Padding="0" Margin="0,0,6,6" Background="Transparent" BorderThickness="0"
+                            Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).SetQuickColorCommand}"
+                            CommandParameter="{Binding}">
+                      <Border Classes="swatch" Background="{Binding Converter={StaticResource WledColorToBrush}}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="Random color" Command="{Binding RandomColorCommand}" IsVisible="{Binding HasRgb}" />
+
+              <StackPanel IsVisible="{Binding HasWhite}">
+                <TextBlock Text="White channel" />
+                <Slider Minimum="0" Maximum="255" Value="{Binding EditorWhite}" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasCct}">
+                <TextBlock Text="White balance (warm ↔ cold)" />
+                <Slider Minimum="0" Maximum="255" Value="{Binding Cct}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Effects -->
+          <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="Effect" Classes="h2" />
+            <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="0,8,0,0">
+              <ItemsControl ItemsSource="{Binding EffectParams}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EffectParamViewModel">
+                    <StackPanel IsVisible="{Binding IsVisible}">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Classes="muted" />
+                        <TextBlock Text="{Binding Label}" />
+                      </DockPanel>
+                      <Slider Minimum="0" Maximum="255" Value="{Binding Value}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding EffectOptions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EffectParamViewModel">
+                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsVisible="{Binding IsVisible}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <CheckBox DockPanel.Dock="Right" Content="2D only" IsChecked="{Binding Only2DEffects}" IsVisible="{Binding Is2D}" Margin="6,0,0,0" />
+              <TextBox Text="{Binding EffectFilter}" PlaceholderText="Search effects…" />
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:EffectItemViewModel">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Badges}" Classes="muted" />
+                    <TextBlock Text="{Binding Name}" />
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+
+          <!-- Palettes -->
+          <DockPanel Grid.Column="4">
+            <TextBlock DockPanel.Dock="Top" Text="Palette" Classes="h2" />
+            <TextBlock DockPanel.Dock="Top" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,4"
+                       IsVisible="{Binding !ShowPalette}" Text="The current effect does not use a palette." />
+            <TextBox DockPanel.Dock="Top" Text="{Binding PaletteFilter}" PlaceholderText="Search palettes…" Margin="0,0,0,6" />
+            <ListBox ItemsSource="{Binding Palettes}" SelectedItem="{Binding SelectedPalette}" IsEnabled="{Binding ShowPalette}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PaletteItemViewModel">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding Name}" />
+                    <Border Height="10" CornerRadius="5" Background="{Binding Preview}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ===== Segments ===== -->
+      <TabItem Header="Segments">
+        <DockPanel Margin="0,8,0,0">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+            <Button Content="+ Add segment" Command="{Binding AddSegmentCommand}" />
+            <Button Content="Select all" Command="{Binding SelectAllSegmentsCommand}" />
+            <Button Content="Select none" Command="{Binding SelectNoSegmentsCommand}" />
+            <TextBlock VerticalAlignment="Center" Classes="muted"
+                       Text="Color, effect and palette changes apply to all selected segments." />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Segments}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SegmentViewModel">
+                  <Border Classes="card" Margin="0,0,0,8">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <CheckBox Grid.Column="0" IsChecked="{Binding Selected}" ToolTip.Tip="Selected (receives color/effect changes)" />
+                        <TextBlock Grid.Column="1" Text="{Binding Summary}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <ToggleSwitch Grid.Column="2" IsChecked="{Binding On}" OnContent="On" OffContent="Off" />
+                        <Button Grid.Column="3" Classes="icon" Content="✕" ToolTip.Tip="Delete segment" Command="{Binding DeleteCommand}" Margin="6,0,0,0" />
+                      </Grid>
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="Brightness" Width="90" VerticalAlignment="Center" />
+                        <Slider Minimum="0" Maximum="255" Value="{Binding Brightness}" />
+                      </DockPanel>
+                      <Expander Header="Layout &amp; options">
+                        <StackPanel Spacing="6">
+                          <Grid ColumnDefinitions="Auto,8,*,16,Auto,8,*,16,Auto,8,*" RowDefinitions="Auto,6,Auto,6,Auto" Classes="labeled">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" />
+                            <TextBox Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="9" Text="{Binding Name}" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Start" />
+                            <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding Start}" Minimum="0" FormatString="0" />
+                            <TextBlock Grid.Row="2" Grid.Column="4" Text="Stop" />
+                            <NumericUpDown Grid.Row="2" Grid.Column="6" Value="{Binding Stop}" Minimum="0" FormatString="0" />
+                            <TextBlock Grid.Row="2" Grid.Column="8" Text="Offset" />
+                            <NumericUpDown Grid.Row="2" Grid.Column="10" Value="{Binding Offset}" FormatString="0" />
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Grouping" />
+                            <NumericUpDown Grid.Row="4" Grid.Column="2" Value="{Binding Grouping}" Minimum="1" Maximum="255" FormatString="0" />
+                            <TextBlock Grid.Row="4" Grid.Column="4" Text="Spacing" />
+                            <NumericUpDown Grid.Row="4" Grid.Column="6" Value="{Binding Spacing}" Minimum="0" Maximum="255" FormatString="0" />
+                          </Grid>
+                          <Grid ColumnDefinitions="Auto,8,*,16,Auto,8,*" IsVisible="{Binding Is2D}" Classes="labeled">
+                            <TextBlock Grid.Column="0" Text="Start Y" />
+                            <NumericUpDown Grid.Column="2" Value="{Binding StartY}" Minimum="0" FormatString="0" />
+                            <TextBlock Grid.Column="4" Text="Stop Y" />
+                            <NumericUpDown Grid.Column="6" Value="{Binding StopY}" Minimum="0" FormatString="0" />
+                          </Grid>
+                          <Button Content="Apply layout" Command="{Binding ApplyLayoutCommand}" />
+                          <WrapPanel>
+                            <CheckBox Content="Reverse" IsChecked="{Binding Reverse}" Margin="0,0,12,0" />
+                            <CheckBox Content="Mirror" IsChecked="{Binding Mirror}" Margin="0,0,12,0" />
+                            <CheckBox Content="Reverse Y" IsChecked="{Binding ReverseY}" IsVisible="{Binding Is2D}" Margin="0,0,12,0" />
+                            <CheckBox Content="Mirror Y" IsChecked="{Binding MirrorY}" IsVisible="{Binding Is2D}" Margin="0,0,12,0" />
+                            <CheckBox Content="Transpose" IsChecked="{Binding Transpose}" IsVisible="{Binding Is2D}" Margin="0,0,12,0" />
+                            <CheckBox Content="Freeze" IsChecked="{Binding Freeze}" />
+                          </WrapPanel>
+                        </StackPanel>
+                      </Expander>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+
+      <!-- ===== Presets & playlists ===== -->
+      <TabItem Header="Presets">
+        <Grid ColumnDefinitions="*,12,340" Margin="0,8,0,0">
+          <DockPanel Grid.Column="0">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <Button Content="■ Stop playlist" Command="{Binding StopPlaylistCommand}" />
+                <Button Content="⟳" Classes="icon" ToolTip.Tip="Reload presets" Command="{Binding ReloadPresetsCommand}" />
+              </StackPanel>
+              <TextBlock Text="Presets &amp; playlists" Classes="h2" />
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Presets}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PresetViewModel">
+                  <Grid ColumnDefinitions="40,*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding Id}" Classes="muted" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="●" Foreground="#2ECC71" IsVisible="{Binding IsActive}" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding QuickLoad}" Classes="muted" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Kind}" Classes="muted" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                      <Button Content="▶ Apply"
+                              Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).ApplyPresetCommand}" CommandParameter="{Binding}" />
+                      <Button Content="Edit" IsVisible="{Binding IsPlaylist}"
+                              Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).EditPlaylistCommand}" CommandParameter="{Binding}" />
+                      <Button Content="Save current" IsVisible="{Binding !IsPlaylist}" ToolTip.Tip="Overwrite this preset with the current state"
+                              Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).UpdatePresetCommand}" CommandParameter="{Binding}" />
+                      <Button Content="✕" Classes="icon" ToolTip.Tip="Delete"
+                              Command="{Binding $parent[UserControl].((vm:DeviceViewModel)DataContext).DeletePresetCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+
+          <ScrollViewer Grid.Column="2">
+            <StackPanel Spacing="10">
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Save current state as preset" FontWeight="SemiBold" />
+                  <TextBox Text="{Binding NewPresetName}" PlaceholderText="Name" />
+                  <TextBox Text="{Binding NewPresetQuickLoad}" PlaceholderText="Quick load label (optional, e.g. 1 or ★)" />
+                  <DockPanel>
+                    <TextBlock Text="Preset ID" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <NumericUpDown Value="{Binding NewPresetId}" Minimum="1" Maximum="250" FormatString="0" />
+                  </DockPanel>
+                  <CheckBox Content="Include brightness" IsChecked="{Binding NewPresetIncludeBrightness}" />
+                  <CheckBox Content="Save segment bounds" IsChecked="{Binding NewPresetSaveSegmentBounds}" />
+                  <CheckBox Content="Selected segments only" IsChecked="{Binding NewPresetSelectedOnly}" />
+                  <Button Content="Save preset" Command="{Binding SavePresetCommand}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </Border>
+
+              <Button Content="+ New playlist" Command="{Binding NewPlaylistCommand}" HorizontalAlignment="Stretch" />
+
+              <Border Classes="card" IsVisible="{Binding PlaylistEditor, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ContentControl Content="{Binding PlaylistEditor}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:PlaylistEditorViewModel">
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="Playlist" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding Name}" PlaceholderText="Name" />
+                        <DockPanel>
+                          <TextBlock Text="Preset ID" VerticalAlignment="Center" Margin="0,0,8,0" />
+                          <NumericUpDown Value="{Binding Id}" Minimum="1" Maximum="250" FormatString="0" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Entries}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlaylistEntryViewModel">
+                              <Border BorderBrush="#30808080" BorderThickness="0,0,0,1" Padding="0,4">
+                                <StackPanel Spacing="4">
+                                  <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="icon" Content="✕" Margin="4,0,0,0"
+                                            Command="{Binding $parent[ContentControl].((vm:PlaylistEditorViewModel)DataContext).RemoveEntryCommand}"
+                                            CommandParameter="{Binding}" />
+                                    <ComboBox HorizontalAlignment="Stretch" SelectedItem="{Binding Preset}"
+                                              ItemsSource="{Binding $parent[ContentControl].((vm:PlaylistEditorViewModel)DataContext).AvailablePresets}" />
+                                  </DockPanel>
+                                  <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,4,Auto" Classes="labeled">
+                                    <TextBlock Grid.Row="0" Text="Duration (s)" />
+                                    <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding DurationSeconds}" Minimum="0" Maximum="6553" Increment="1" FormatString="0.#" />
+                                    <TextBlock Grid.Row="2" Text="Fade (s)" />
+                                    <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding TransitionSeconds}" Minimum="0" Maximum="6553" Increment="0.1" FormatString="0.#" />
+                                  </Grid>
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="+ Add entry" Command="{Binding AddEntryCommand}" />
+                        <DockPanel>
+                          <TextBlock Text="Repeat (0 = forever)" VerticalAlignment="Center" Margin="0,0,8,0" />
+                          <NumericUpDown Value="{Binding Repeat}" Minimum="0" Maximum="127" FormatString="0" />
+                        </DockPanel>
+                        <DockPanel>
+                          <TextBlock Text="End preset" VerticalAlignment="Center" Margin="0,0,8,0" />
+                          <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding AvailablePresets}" SelectedItem="{Binding EndPreset}" PlaceholderText="None" />
+                        </DockPanel>
+                        <CheckBox Content="Shuffle" IsChecked="{Binding Shuffle}" />
+                        <Grid ColumnDefinitions="*,6,*">
+                          <Button Grid.Column="0" HorizontalAlignment="Stretch" Content="Save playlist" Command="{Binding SaveCommand}" />
+                          <Button Grid.Column="2" HorizontalAlignment="Stretch" Content="Cancel" Command="{Binding CancelCommand}" />
+                        </Grid>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <!-- ===== Timer, transitions & sync ===== -->
+      <TabItem Header="Timer &amp; Sync">
+        <ScrollViewer Margin="0,8,0,0">
+          <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left">
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <DockPanel>
+                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding NightlightOn}" Classes="compact" />
+                  <TextBlock Text="🌙 Nightlight" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding NightlightRemaining}" Classes="muted" />
+                <DockPanel>
+                  <TextBlock Text="Duration (min)" Width="130" VerticalAlignment="Center" />
+                  <NumericUpDown Value="{Binding NightlightDuration}" Minimum="1" Maximum="255" FormatString="0" />
+                </DockPanel>
+                <DockPanel>
+                  <TextBlock Text="Mode" Width="130" VerticalAlignment="Center" />
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:DeviceViewModel.NightlightModes}" SelectedIndex="{Binding NightlightMode}" />
+                </DockPanel>
+                <DockPanel>
+                  <TextBlock Text="Target brightness" Width="130" VerticalAlignment="Center" />
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding NightlightTarget}" Width="30" TextAlignment="Right" VerticalAlignment="Center" />
+                  <Slider Minimum="0" Maximum="255" Value="{Binding NightlightTarget}" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Transition" FontWeight="SemiBold" />
+                <DockPanel>
+                  <TextBlock Text="Crossfade time (s)" Width="130" VerticalAlignment="Center" />
+                  <NumericUpDown Value="{Binding TransitionSeconds}" Minimum="0" Maximum="65" Increment="0.1" FormatString="0.0" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <TextBlock Text="UDP sync (WLED ↔ WLED)" FontWeight="SemiBold" />
+                <DockPanel>
+                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding SyncSend}" Classes="compact" />
+                  <TextBlock Text="Send changes to other devices" VerticalAlignment="Center" />
+                </DockPanel>
+                <DockPanel>
+                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding SyncReceive}" Classes="compact" />
+                  <TextBlock Text="Receive changes from other devices" VerticalAlignment="Center" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ===== Info & maintenance ===== -->
+      <TabItem Header="Info">
+        <Grid ColumnDefinitions="*,12,260" Margin="0,8,0,0">
+          <ScrollViewer Grid.Column="0">
+            <ItemsControl ItemsSource="{Binding InfoRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InfoRow">
+                  <Grid ColumnDefinitions="180,*" Margin="0,3">
+                    <TextBlock Grid.Column="0" Text="{Binding Label}" Classes="muted" FontSize="13" />
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Text="Maintenance" Classes="h2" />
+            <Button HorizontalAlignment="Stretch" Content="Sync device clock to this computer" Command="{Binding SyncTimeCommand}" />
+            <Button HorizontalAlignment="Stretch" Content="Reboot device" Command="{Binding RebootCommand}" />
+            <TextBlock Text="Device settings (web)" Classes="h2" />
+            <Button HorizontalAlignment="Stretch" Content="Wi-Fi setup" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/wifi" />
+            <Button HorizontalAlignment="Stretch" Content="LED preferences" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/leds" />
+            <Button HorizontalAlignment="Stretch" Content="2D configuration" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/2D" />
+            <Button HorizontalAlignment="Stretch" Content="User interface" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/ui" />
+            <Button HorizontalAlignment="Stretch" Content="Sync interfaces" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/sync" />
+            <Button HorizontalAlignment="Stretch" Content="Time &amp; macros" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/time" />
+            <Button HorizontalAlignment="Stretch" Content="Usermods" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/um" />
+            <Button HorizontalAlignment="Stretch" Content="Security &amp; updates" Command="{Binding OpenWebUiCommand}" CommandParameter="settings/sec" />
+            <Button HorizontalAlignment="Stretch" Content="Firmware update (OTA)" Command="{Binding OpenWebUiCommand}" CommandParameter="update" />
+            <Button HorizontalAlignment="Stretch" Content="Peek / pixel art / files" Command="{Binding OpenWebUiCommand}" CommandParameter="edit" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

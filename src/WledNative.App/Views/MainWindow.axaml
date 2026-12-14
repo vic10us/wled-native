@@ -1,0 +1,140 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WledNative.App.ViewModels"
+        xmlns:views="using:WledNative.App.Views"
+        x:Class="WledNative.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/wled.ico"
+        Title="WLED Native"
+        Width="1280" Height="820" MinWidth="900" MinHeight="600">
+
+  <Grid ColumnDefinitions="300,Auto,*">
+
+    <!-- ============ Sidebar: devices + group control ============ -->
+    <DockPanel Grid.Column="0" Margin="10">
+
+      <StackPanel DockPanel.Dock="Top" Spacing="8">
+        <DockPanel>
+          <Image Source="/Assets/wled.png" Width="28" Height="28" Margin="0,0,8,0" DockPanel.Dock="Left" />
+          <Button DockPanel.Dock="Right" Classes="icon" Content="⟳" ToolTip.Tip="Scan network for WLED devices"
+                  Command="{Binding ScanCommand}" />
+          <TextBlock Text="Devices" Classes="h1" VerticalAlignment="Center" />
+        </DockPanel>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Add" Margin="6,0,0,0" Command="{Binding AddDeviceCommand}" />
+          <TextBox Text="{Binding NewDeviceHost}" PlaceholderText="IP or hostname (e.g. 192.168.1.50)">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding AddDeviceCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+        </DockPanel>
+        <DockPanel>
+          <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="40" Margin="0,0,6,0"
+                       IsVisible="{Binding IsScanning}" />
+          <TextBlock Text="{Binding ScanStatus}" Classes="muted" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </StackPanel>
+
+      <!-- Group control for checked devices -->
+      <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0">
+        <StackPanel Spacing="6">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+              <Button Classes="icon" Content="All" Command="{Binding CheckAllCommand}" />
+              <Button Classes="icon" Content="None" Command="{Binding CheckNoneCommand}" />
+            </StackPanel>
+            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
+              <Run Text="Group control" />
+              <Run Text="{Binding CheckedCount, StringFormat='({0})'}" />
+            </TextBlock>
+          </DockPanel>
+          <StackPanel IsEnabled="{Binding HasChecked}" Spacing="6">
+            <Grid ColumnDefinitions="*,6,*">
+              <Button Grid.Column="0" HorizontalAlignment="Stretch" Content="All on" Command="{Binding GroupOnCommand}" />
+              <Button Grid.Column="2" HorizontalAlignment="Stretch" Content="All off" Command="{Binding GroupOffCommand}" />
+            </Grid>
+            <DockPanel>
+              <TextBlock Text="☀" VerticalAlignment="Center" Margin="0,0,6,0" />
+              <Slider Minimum="1" Maximum="255" Value="{Binding GroupBrightness}" />
+            </DockPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Apply" Margin="6,0,0,0" Command="{Binding ApplyGroupPresetCommand}" />
+              <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Preset by name…"
+                        ItemsSource="{Binding GroupPresetNames}" SelectedItem="{Binding SelectedGroupPreset}" />
+            </DockPanel>
+            <Button HorizontalAlignment="Stretch" Content="Copy selected device's look to group"
+                    Command="{Binding CopyLookToCheckedCommand}" />
+          </StackPanel>
+          <Separator Margin="0,4" />
+          <DockPanel>
+            <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox ItemsSource="{x:Static vm:MainViewModel.Themes}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" />
+          </DockPanel>
+          <CheckBox Content="Live LED preview" IsChecked="{Binding LivePreview}" />
+          <CheckBox Content="Auto-discover devices (mDNS)" IsChecked="{Binding AutoDiscover}" />
+          <Separator Margin="0,4" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="icon" Content="Check" Margin="6,0,0,0" ToolTip.Tip="Check for updates"
+                    IsVisible="{Binding Updates.CanCheck}" Command="{Binding Updates.CheckNowCommand}" />
+            <TextBlock Text="{Binding Updates.StatusText}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" Margin="0,8,0,0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:DeviceViewModel">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,2">
+              <Grid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Open web UI" Command="{Binding OpenWebUiCommand}" CommandParameter="" />
+                  <MenuItem Header="Remove device"
+                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveDeviceCommand}"
+                            CommandParameter="{Binding}" />
+                </ContextMenu>
+              </Grid.ContextMenu>
+              <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" MinWidth="0" Margin="0,0,4,0"
+                        ToolTip.Tip="Include in group control" />
+              <Ellipse Grid.Column="1" Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center"
+                       Fill="{Binding Status, Converter={StaticResource StatusToBrush}}"
+                       ToolTip.Tip="{Binding StatusText}" />
+              <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Host}" Classes="muted" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="3" IsChecked="{Binding On}" IsEnabled="{Binding IsOnline}"
+                            Classes="compact" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <GridSplitter Grid.Column="1" Width="1" Background="{DynamicResource CardStrokeColorDefaultBrush}" ResizeDirection="Columns" />
+
+    <!-- ============ Main content ============ -->
+    <DockPanel Grid.Column="2">
+    <Border DockPanel.Dock="Top" Classes="card" Margin="14,10,14,0" Padding="12,8" Background="#332E86DE"
+            IsVisible="{Binding Updates.ShowBanner}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <Button Content="Restart now" Classes="accent" IsVisible="{Binding Updates.IsReady}" Command="{Binding Updates.RestartNowCommand}" />
+          <Button Content="Later" Command="{Binding Updates.DismissCommand}" />
+        </StackPanel>
+        <TextBlock Text="{Binding Updates.StatusText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+      </DockPanel>
+    </Border>
+    <Panel>
+      <views:DeviceView DataContext="{Binding SelectedDevice}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedDevice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420"
+                  IsVisible="{Binding !HasDevices}">
+        <Image Source="/Assets/wled.png" Width="96" Height="96" />
+        <TextBlock Text="No WLED devices yet" Classes="h1" HorizontalAlignment="Center" />
+        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Classes="muted"
+                   Text="Devices on your network are discovered automatically. You can also add one by IP address or hostname in the sidebar." />
+        <Button HorizontalAlignment="Center" Content="Scan network" Command="{Binding ScanCommand}" />
+      </StackPanel>
+    </Panel>
+    </DockPanel>
+  </Grid>
+</Window>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WledNative.App/WledNative.App.csproj" />
+    <Project Path="src/WledNative.Core/WledNative.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WledNative.App.Tests/WledNative.App.Tests.csproj" />
+    <Project Path="tests/WledNative.Core.Tests/WledNative.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/WledNative.FakeDevice/WledNative.FakeDevice.csproj" />
+  </Folder>
+</Solution>
