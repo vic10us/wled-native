@@ -33,7 +33,7 @@ public class DeviceIntegrationTests
 
         // A change made by someone else is pushed over the WebSocket.
         using var other = new WledClient(fake.Host);
-        await other.PostStateAsync(new JsonObject { ["bri"] = 42 });
+        await other.PostStateAsync(new JsonObject { ["bri"] = 42 }, ct: TestContext.Current.CancellationToken);
         await WaitFor(() => dev.State!.Brightness == 42);
     }
 
@@ -65,10 +65,10 @@ public class DeviceIntegrationTests
         dev.Start();
         await WaitFor(() => dev.Status == ConnectionStatus.Online && dev.Presets.Count == 2);
 
-        await dev.SendAsync(new JsonObject { ["psave"] = 5, ["n"] = "Mine", ["ib"] = true, ["sb"] = true });
+        await dev.SendAsync(new JsonObject { ["psave"] = 5, ["n"] = "Mine", ["ib"] = true, ["sb"] = true }, TestContext.Current.CancellationToken);
         await WaitFor(() => dev.Presets.Any(p => p.Id == 5 && p.Name == "Mine")); // reloaded via info.fs.pmt change
 
-        await dev.SendAsync(new JsonObject { ["pdel"] = 5 });
+        await dev.SendAsync(new JsonObject { ["pdel"] = 5 }, TestContext.Current.CancellationToken);
         await WaitFor(() => dev.Presets.All(p => p.Id != 5));
 
         dev.SetLiveView(true);
