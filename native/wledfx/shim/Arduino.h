@@ -32,6 +32,15 @@ typedef bool boolean;
 #define sprintf_P sprintf
 #define snprintf_P snprintf
 #define IRAM_ATTR
+
+#if defined(_WIN32)
+// BSD string copy (glibc 2.38+ and macOS have it; MinGW doesn't).
+inline size_t strlcpy(char* dst, const char* src, size_t size) {
+  size_t len = strlen(src);
+  if (size) { size_t n = len < size - 1 ? len : size - 1; memcpy(dst, src, n); dst[n] = 0; }
+  return len;
+}
+#endif
 #define ICACHE_RAM_ATTR
 
 #ifndef PI

@@ -5,7 +5,7 @@ light would do without sending anything to it ("Try in app", and the simulated p
 
 | Folder | What it is | Licence |
 |---|---|---|
-| `wled/` | Unchanged copies of `FX.cpp`, `FX.h`, `FX_fcn.cpp`, `FX_2Dfcn.cpp`, `colors.cpp`, `wled_math.cpp`, `const.h`, `palettes.h` and the fonts from [WLED](https://github.com/wled/WLED) (see `wled/VERSION`). `util_part.cpp` holds pure helpers cut from `util.cpp`. The functions that read files (custom palettes, LED maps, matrix gaps) are stubbed by `prepare.py`. | EUPL 1.2 (`wled/LICENSE`) |
+| `wled/` | Unchanged copies of `FX.cpp`, `FX.h`, `FX_fcn.cpp`, `FX_2Dfcn.cpp`, `colors.cpp`, `wled_math.cpp`, `const.h`, `palettes.h` and the fonts from [WLED](https://github.com/wled/WLED) (see `wled/UPSTREAM.txt`). `util_part.cpp` holds pure helpers cut from `util.cpp`. The functions that read files (custom palettes, LED maps, matrix gaps) are stubbed by `prepare.py`. | EUPL 1.2 (`wled/LICENSE`) |
 | `fastled/` | The portable part of FastLED 3.6.0: maths, colours, palettes, noise. `FastLED.h` and `led_sysdefs.h` are replaced so no LED driver or platform code is pulled in. | MIT (`fastled/LICENSE`) |
 | `shim/` | Stand-ins for the firmware around the engine: a minimal `Arduino.h`, a trimmed `wled.h` and `fcn_declare.h`, and an in-memory LED "bus". | Same as the app |
 | `host/host.cpp` | Firmware globals and the C API the app calls (`fx_init`, `fx_set_master`, `fx_set_segments`, `fx_render`, `fx_mode_count`, `fx_mode_data`). | Same as the app |
