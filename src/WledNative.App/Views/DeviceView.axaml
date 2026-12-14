@@ -49,7 +49,43 @@
         <Slider Minimum="1" Maximum="255" Value="{Binding Brightness}" />
       </DockPanel>
 
-      <ctl:LedPreview Height="18" Frame="{Binding LiveFrame}" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <!-- Preview: off, a strip of LEDs, or the lights drawn in a room -->
+      <StackPanel Spacing="6">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+            <ComboBox x:Name="SceneBox" ItemsSource="{x:Static vm:DeviceViewModel.SceneNames}" SelectedItem="{Binding SceneName}" MinWidth="150"
+                      IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewRoom}" ToolTip.Tip="Where these lights are installed" />
+            <Button Classes="ghost" Classes.on="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewOff}" Content="Off"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetPreviewCommand}" CommandParameter="Off" ToolTip.Tip="Don't preview the lights" />
+            <Button Classes="ghost" Classes.on="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewStrip}" Content="Strip"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetPreviewCommand}" CommandParameter="Strip" ToolTip.Tip="Show the LEDs as a strip" />
+            <Button x:Name="RoomPreviewButton" Classes="ghost" Classes.on="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewRoom}" Content="Room"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetPreviewCommand}" CommandParameter="Room" ToolTip.Tip="Show the lights where they are installed" />
+          </StackPanel>
+          <Panel VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).LivePreview}">
+            <TextBlock Classes="eyebrow" Text="PREVIEW · LIVE FROM THE LIGHT" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="eyebrow" Text="PREVIEW · APPROXIMATE" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNull}}"
+                       ToolTip.Tip="The light isn't streaming its LEDs, so this is drawn from its colours and palette" />
+          </Panel>
+          <TextBlock Classes="eyebrow" Text="PREVIEW · OFF" VerticalAlignment="Center" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewOff}" />
+        </DockPanel>
+        <Panel IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewStrip}">
+          <ctl:LedPreview Height="18" Frame="{Binding LiveFrame}" IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ctl:StripSwatch Height="18" LedSize="6" Animate="True" Fill="{Binding CurrentBrush}"
+                           IsVisible="{Binding LiveFrame, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Panel>
+        <Border CornerRadius="8" ClipToBounds="True" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsPreviewRoom}">
+          <ctl:RoomPreview Height="210" Frame="{Binding LiveFrame}" Fallback="{Binding CurrentBrush}" Scene="{Binding SceneName}"
+                           Brightness="{Binding Brightness}">
+            <ctl:RoomPreview.IsLit>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="On" />
+                <Binding Path="IsOnline" />
+              </MultiBinding>
+            </ctl:RoomPreview.IsLit>
+          </ctl:RoomPreview>
+        </Border>
+      </StackPanel>
 
       <!-- Pro: segments to scale; drag edges to resize, click to select -->
       <StackPanel Spacing="4" IsVisible="{Binding IsPro}">

@@ -65,7 +65,7 @@
               <TextBlock Grid.Row="2" Text="Theme" />
               <ComboBox Grid.Row="2" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:MainViewModel.Themes}" SelectedItem="{Binding Theme}" />
             </Grid>
-            <CheckBox Content="Live LED preview" IsChecked="{Binding LivePreview}" IsVisible="{Binding !IsBeginner}" />
+            <CheckBox Content="Live LED preview" IsChecked="{Binding LivePreview}" ToolTip.Tip="Stream the lights' LEDs to the app (strip or room view on each light's page)" />
             <CheckBox Content="Find lights automatically" IsChecked="{Binding AutoDiscover}" />
             <DockPanel>
               <Button DockPanel.Dock="Right" Classes="ghost" Content="Check" ToolTip.Tip="Check for updates"

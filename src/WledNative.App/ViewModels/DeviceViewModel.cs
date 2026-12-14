@@ -69,7 +69,7 @@ public sealed partial class DeviceViewModel : ObservableObject, IAsyncDisposable
     /// <summary>This device's page is open (sidebar highlight).</summary>
     [ObservableProperty] public partial bool IsCurrent { get; set; }
     /// <summary>Room this light belongs to on the Home screen; null/empty = "Other lights".</summary>
-    [ObservableProperty] public partial string? Room { get; set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(SceneName))] public partial string? Room { get; set; }
     [ObservableProperty] public partial bool HasState { get; set; }
     public bool IsOnline => Status is ConnectionStatus.Online or ConnectionStatus.Polling;
     public string StatusText => Status switch

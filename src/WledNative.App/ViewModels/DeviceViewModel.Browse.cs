@@ -376,4 +376,18 @@ public sealed partial class DeviceViewModel
 
     /// <summary>Gradient of the focus segment for the Home card / rail swatch.</summary>
     [ObservableProperty] public partial IBrush? CurrentBrush { get; set; }
+
+    // ---- room preview ----
+
+    /// <summary>Setting picked for the room preview; null means "guess from the room name".</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(SceneName))] public partial string? PreviewScene { get; set; }
+
+    public static IReadOnlyList<string> SceneNames => Controls.RoomScenes.Names;
+
+    /// <summary>The setting the room preview draws.</summary>
+    public string SceneName
+    {
+        get => PreviewScene ?? Controls.RoomScenes.Guess(Room);
+        set { if (value is not null && value != SceneName) PreviewScene = value; }
+    }
 }

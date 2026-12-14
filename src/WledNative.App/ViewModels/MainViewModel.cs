@@ -27,7 +27,7 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = store.Load();
         _loading = true; // property assignments below must not trigger a save before devices are loaded
         AutoDiscover = _settings.AutoDiscover;
-        LivePreview = _settings.LivePreview;
+        Preview = _settings.Preview ?? (_settings.LivePreview ? PreviewStyle.Strip : PreviewStyle.Off);
         Theme = _settings.Theme;
         Prefs = new UserPrefs(_settings);
         Prefs.Changed += SaveSettings;
@@ -52,7 +52,24 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial bool IsScanning { get; set; }
     [ObservableProperty] public partial string ScanStatus { get; set; } = "";
     [ObservableProperty] public partial bool AutoDiscover { get; set; }
-    [ObservableProperty] public partial bool LivePreview { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LivePreview), nameof(IsPreviewOff), nameof(IsPreviewStrip), nameof(IsPreviewRoom))]
+    public partial PreviewStyle Preview { get; set; }
+
+    private PreviewStyle _lastShownPreview = PreviewStyle.Strip;
+
+    /// <summary>Whether the device streams its LEDs to the app (any preview but Off).</summary>
+    public bool LivePreview
+    {
+        get => Preview != PreviewStyle.Off;
+        set { if (value != LivePreview) Preview = value ? _lastShownPreview : PreviewStyle.Off; }
+    }
+
+    public bool IsPreviewOff => Preview == PreviewStyle.Off;
+    public bool IsPreviewStrip => Preview == PreviewStyle.Strip;
+    public bool IsPreviewRoom => Preview == PreviewStyle.Room;
+
+    [RelayCommand] private void SetPreview(string style) => Preview = Enum.Parse<PreviewStyle>(style);
     [ObservableProperty] public partial string Theme { get; set; } = "Default";
     [ObservableProperty] public partial int GroupBrightness { get; set; } = 128;
     [ObservableProperty] public partial string? SelectedGroupPreset { get; set; }
@@ -63,7 +80,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void Start()
     {
         _loading = true;
-        foreach (var d in _settings.Devices.ToList()) AddDeviceInternal(d.Host, d.Name, d.Mac).Room = d.Room;
+        foreach (var d in _settings.Devices.ToList()) { var dv = AddDeviceInternal(d.Host, d.Name, d.Mac); dv.Room = d.Room; dv.PreviewScene = d.PreviewScene; }
         RebuildRooms();
         RebuildScenes();
         SelectedDevice = Devices.FirstOrDefault(d => d.Host == _settings.SelectedHost) ?? Devices.FirstOrDefault();
@@ -139,6 +156,7 @@ public sealed partial class MainViewModel : ObservableObject
                 case nameof(DeviceViewModel.IsChecked): UpdateChecked(); break;
                 case nameof(DeviceViewModel.Name): SaveSettings(); break;
                 case nameof(DeviceViewModel.Room): RebuildRooms(); SaveSettings(); break;
+                case nameof(DeviceViewModel.PreviewScene): SaveSettings(); break;
                 case nameof(DeviceViewModel.On) or nameof(DeviceViewModel.Status): UpdateRoomSummaries(); break;
             }
         };
@@ -185,9 +203,10 @@ public sealed partial class MainViewModel : ObservableObject
         if (!_loading) SaveSettings();
     }
 
-    partial void OnLivePreviewChanged(bool value)
+    partial void OnPreviewChanged(PreviewStyle value)
     {
-        SelectedDevice?.SetLiveView(value);
+        if (value != PreviewStyle.Off) _lastShownPreview = value;
+        SelectedDevice?.SetLiveView(value != PreviewStyle.Off);
         SaveSettings();
     }
 
@@ -291,12 +310,13 @@ public sealed partial class MainViewModel : ObservableObject
     private void SaveSettings()
     {
         if (_loading) return;
-        _settings.Devices = Devices.Select(d => new SavedDevice { Host = d.Host, Name = d.Name, Mac = d.Mac, Room = string.IsNullOrWhiteSpace(d.Room) ? null : d.Room.Trim() }).ToList();
+        _settings.Devices = Devices.Select(d => new SavedDevice { Host = d.Host, Name = d.Name, Mac = d.Mac, Room = string.IsNullOrWhiteSpace(d.Room) ? null : d.Room.Trim(), PreviewScene = d.PreviewScene }).ToList();
         _settings.Mode = ShowModePicker ? _settings.Mode : Mode;
         Prefs.WriteTo(_settings);
         _settings.SelectedHost = SelectedDevice?.Host;
         _settings.AutoDiscover = AutoDiscover;
         _settings.LivePreview = LivePreview;
+        _settings.Preview = Preview;
         _settings.Theme = Theme;
         try { _store.Save(_settings); } catch (Exception) { /* non-fatal */ }
     }

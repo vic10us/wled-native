@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using WledNative.App.Controls;
 using WledNative.App.ViewModels;
 using WledNative.App.Views;
 using WledNative.Core.Api;
@@ -254,6 +255,65 @@ public class UiTests
         vm.Theme = "Default";
         vm.Shutdown();
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Preview_OffStripAndRoomScenes()
+    {
+        await using var a = await FakeWledServer.StartAsync(name: "Under cabinets", leds: 90);
+        var (vm, dir) = NewVm(UiMode.Intermediate, (a.Host, "Kitchen"));
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 880 };
+        window.Show();
+        vm.Start();
+        vm.Theme = "Dark";
+        var dev = vm.Devices[0];
+        await Pump(() => dev.HasState && dev.Looks.Count > 0, 15000);
+        vm.OpenDeviceCommand.Execute(dev);
+        dev.ShowMoreControls = true;
+
+        // Default is the strip, streaming live frames from the light.
+        Assert.Equal(PreviewStyle.Strip, vm.Preview);
+        await Pump(() => dev.LiveFrame is not null, 10000);
+
+        // Off stops the stream and hides the preview.
+        vm.SetPreviewCommand.Execute("Off");
+        Assert.False(vm.LivePreview);
+        Assert.Null(dev.LiveFrame);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<RoomPreview>(), r => r.IsEffectivelyVisible);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<LedPreview>(), r => r.IsEffectivelyVisible);
+        Shot(window, "20-preview-off");
+
+        // Room picks the setting from the room name, and renders every setting.
+        vm.SetPreviewCommand.Execute("Room");
+        Assert.True(vm.LivePreview);
+        Assert.Equal("Kitchen", dev.SceneName);
+        await Pump(() => dev.LiveFrame is not null, 10000);
+        var look = dev.Looks.First(l => l.Look.Palette is not null && l.Look.Palette.Length > 0 && !l.Look.Palette.StartsWith('*'));
+        dev.ApplyLookCommand.Execute(look);
+        await Pump(() => window.GetVisualDescendants().OfType<RoomPreview>().Any(r => r.IsEffectivelyVisible));
+        var i = 21;
+        foreach (var scene in DeviceViewModel.SceneNames)
+        {
+            dev.SceneName = scene;
+            await Task.Delay(150);
+            Shot(window, $"{i++}-room-{scene.ToLowerInvariant().Replace(' ', '-')}");
+        }
+
+        // Without live frames it falls back to an approximation from the colours.
+        vm.LivePreview = false;
+        vm.LivePreview = true;
+        Assert.Equal(PreviewStyle.Room, vm.Preview); // turning back on returns to the last view
+        dev.SceneName = "Christmas tree";
+        vm.Shutdown();
+        window.Close();
+
+        // Choices survive a restart.
+        var saved = new AppSettingsStore(dir).Load();
+        Assert.Equal(PreviewStyle.Room, saved.Preview);
+        Assert.Equal("Christmas tree", saved.Devices[0].PreviewScene);
+        Assert.Equal("Bedroom", RoomScenes.Guess("Master bedroom"));
+        Assert.Equal("House", RoomScenes.Guess("Front porch"));
+        Assert.Equal("Living room", RoomScenes.Guess(null));
     }
 
     [AvaloniaFact]

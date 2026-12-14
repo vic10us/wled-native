@@ -7,7 +7,7 @@
     <ApplicationIcon>Assets/wled.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <Product>WLED Native</Product>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <!-- Where installed builds look for updates. Override with -p:UpdateUrl=... (GitHub repo URL, https feed, or folder). -->
     <UpdateUrl Condition="'$(UpdateUrl)' == ''">https://github.com/vic10us/wled-native</UpdateUrl>
   </PropertyGroup>
